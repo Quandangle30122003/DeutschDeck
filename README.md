@@ -1,0 +1,86 @@
+# DeutschDeck – học tiếng Đức theo lộ trình Menschen A1 → B1
+
+Web chạy hoàn toàn offline: nhấp đôi `index.html` là dùng được (không cần server, không cần internet).
+Tiến độ lưu trong `localStorage` của trình duyệt. Nhớ vào **Tiến độ → Tải bản sao lưu** định kỳ.
+
+## Có gì bên trong
+
+- **72 Lektion** theo đúng thứ tự giáo trình *Menschen* A1, A2, B1 (8 Modul mỗi cấp), khoảng **1.700 từ**.
+  Mỗi từ có nghĩa tiếng Việt, số nhiều (danh từ) hoặc 3 dạng động từ, câu ví dụ và bản dịch.
+  Từ vựng và câu ví dụ được biên soạn riêng theo chủ đề từng bài, **không** chép danh sách từ của sách.
+- **46 bài ngữ pháp** A1–B1, có bảng tra, mẹo và bài tập tự chấm (trắc nghiệm, điền từ, sắp xếp câu).
+  Mỗi Lektion liên kết tới các bài ngữ pháp liên quan và ngược lại.
+- **9 chế độ học**: Học (trắc nghiệm → tự viết), Lật thẻ, Viết, Nghe – viết, Ghép thẻ, der/die/das,
+  Động từ (Perfekt/Präteritum), Kiểm tra, Quiz.
+- **Ôn tập giãn cách**: 8 hộp, khoảng cách 0–1–2–4–8–16–32–64 ngày; dự báo số từ cần ôn 7 ngày tới.
+- **Tìm nhanh** (`Ctrl K` hoặc `/`): tìm từ Đức/Việt (gõ không dấu cũng được), Lektion, bài ngữ pháp.
+- **Từ điển**: lọc theo cấp độ, loại từ, trạng thái; tạo Quiz từ kết quả lọc.
+- **Tiến độ**: chuỗi ngày học, lịch hoạt động 12 tháng, tiến độ từng Lektion, sao lưu/khôi phục.
+- Bộ từ tự tạo, nhập danh sách (dán từ Excel), giao diện sáng/tối, tô màu der/die/das, dùng tốt trên điện thoại.
+
+## Cấu trúc thư mục
+
+```
+index.html              khung trang, nạp CSS/JS/dữ liệu
+css/app.css             toàn bộ giao diện
+js/core.js              dữ liệu, thẻ, lưu trữ, lịch ôn, chấm đáp án, phát âm
+js/ui.js                biểu tượng, thanh bên, tìm nhanh, hộp thoại, điều hướng
+js/views-main.js        trang: Hôm nay, Lộ trình, Bài học, Ôn tập, Ngữ pháp, Từ điển, Tiến độ, Cài đặt…
+js/views-study.js       các chế độ học
+js/main.js              khởi động
+data/menschen-a1.js     từ vựng Lektion 1–24 (A1)
+data/menschen-a2.js     từ vựng Lektion 1–24 (A2)
+data/menschen-b1.js     từ vựng Lektion 1–24 (B1)
+data/grammar-a1.js …    bài ngữ pháp theo cấp độ
+data/extra/             bộ chủ đề của phiên bản cũ + file "Xuất file" bạn tự thêm
+```
+
+Mọi file đều nạp bằng `<script src>` nên chạy được khi mở bằng `file://`.
+
+## Thêm / sửa từ vựng
+
+Trong `data/menschen-*.js`, mỗi dòng của `words` là một thẻ, các cột cách nhau bằng ` | `:
+
+```
+tiếng Đức | nghĩa tiếng Việt | dạng thêm | câu ví dụ | dịch câu ví dụ
+der Tisch | cái bàn | Tische | Das Buch liegt auf dem Tisch. | Quyển sách nằm trên bàn.
+sprechen | nói | spricht, sprach, hat gesprochen | Ich spreche Deutsch. | Tôi nói tiếng Đức.
+heute | hôm nay | | Heute ist Montag. | Hôm nay là thứ Hai.
+```
+
+- Danh từ: viết kèm mạo từ; *dạng thêm* = số nhiều không kèm mạo từ, `-` = không có số nhiều, `Pl.` = chỉ dùng số nhiều.
+- Động từ: *dạng thêm* = "ngôi er hiện tại, Präteritum, Perfekt" (3 phần cách nhau bằng dấu phẩy).
+- Nhiều nghĩa tiếng Việt cách nhau bằng dấu phẩy – đáp án nào cũng được tính đúng.
+- Cùng một từ tiếng Đức xuất hiện ở nhiều bài với nghĩa trùng nhau sẽ dùng chung tiến độ.
+
+## Thêm bài ngữ pháp
+
+Trong `data/grammar-*.js` thêm một object vào `DD.addGrammar([...])`:
+
+```js
+{ id: 'passiv', level: 'B1', lektion: ['B1-21'], title: '…', summary: '…',
+  sections: [{ heading: '…', body: '**đậm**, *nghiêng*, `mã`, dòng "- " là gạch đầu dòng',
+               table: { head: ['…'], rows: [['…']] }, tip: '…' }],
+  exercises: [
+    { type: 'choice', q: '…', options: ['a', 'b'], answer: 0, explain: '…' },
+    { type: 'fill',   q: '… ___ …', answer: 'wird', accept: ['wird'], explain: '…' },
+    { type: 'order',  q: 'Sắp xếp …', words: ['Ich', 'komme', 'morgen'], answer: 'Ich komme morgen', explain: '…' }
+  ] }
+```
+
+## Chuyển từ phiên bản cũ
+
+Lần đầu mở bản mới, tiến độ cũ (`deutschdeck.v1`) được tự động chuyển sang bản mới
+(`deutschdeck.v2`), gồm cả bộ từ tự tạo, cài đặt và lịch sử ngày học. Dữ liệu cũ vẫn được giữ nguyên.
+Nếu sao lưu cũ là file `.json`, có thể khôi phục ở **Tiến độ → Khôi phục từ file**.
+
+## Phím tắt
+
+`Ctrl K` / `/` tìm nhanh · `Space` lật thẻ · `←` `→` chuyển thẻ · `1`–`4` chọn đáp án ·
+`1` `2` `3` der/die/das · `S` gắn sao · `Enter` kiểm tra/câu tiếp · `Esc` thoát chế độ học
+
+## Phát âm
+
+Dùng giọng đọc của hệ điều hành. Nếu Windows chưa có giọng Đức: *Settings → Time & language →
+Language & region → Add a language → Deutsch* (chọn cài Text-to-speech), rồi mở lại trình duyệt.
+Có thể chọn giọng và tốc độ đọc trong ⚙️ Cài đặt.
