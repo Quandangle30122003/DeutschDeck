@@ -24,6 +24,7 @@ document.getElementById('themeBtn').onclick = function () {
   if (UI.parseHash().name === 'settings') UI.route();
 };
 document.getElementById('searchBtn').onclick = function () { UI.palette(); };
+document.getElementById('backBtn').onclick = function () { UI.goBack(); };
 UI.initKeys();
 window.addEventListener('hashchange', UI.route);
 UI.route();

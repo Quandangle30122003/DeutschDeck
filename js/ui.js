@@ -341,8 +341,49 @@ UI.route = function () {
   }
   view.classList.remove('enter'); void view.offsetWidth; view.classList.add('enter');
   UI.renderNav(r.name, r.arg);
+  UI.trackHistory(r);
   var t = view.querySelector('h1');
   document.title = (t && r.name !== 'home' ? t.textContent + ' · ' : '') + 'DeutschDeck';
+};
+
+/* ------------------------------------------------------- nút Quay lại
+   Mỗi mục trong lịch sử trình duyệt được đánh số (history.state.ddIndex).
+   Nếu đã đi qua trang khác trong ứng dụng → quay lại đúng trang trước đó;
+   nếu mở thẳng từ đường link → về trang "cha" hợp lý (bài học, lộ trình…). */
+UI.navIndex = 0;
+UI.trackHistory = function (r) {
+  var st = history.state;
+  if (st && typeof st.ddIndex === 'number') UI.navIndex = st.ddIndex;
+  else {
+    UI.navIndex = UI.booted ? UI.navIndex + 1 : 0;
+    try { history.replaceState({ ddIndex: UI.navIndex }, ''); } catch (e) {}
+  }
+  UI.booted = true;
+  var b = document.getElementById('backBtn');
+  if (b) b.classList.toggle('hide', r.name === 'home' && UI.navIndex === 0);
+};
+UI.parentHash = function (r) {
+  r = r || UI.parseHash();
+  var id = r.arg, d = id ? DD.deckById[id] : null;
+  function deckParent(deck) {
+    if (!deck) return '#/';
+    return deck.kind === 'lesson' ? '#/course/' + deck.level : deck.kind === 'extra' ? '#/course/extra' : '#/course/mine';
+  }
+  function poolHome(x) { return x === '__due' ? '#/review' : d ? '#/deck/' + enc(x) : '#/practice'; }
+  switch (r.name) {
+    case 'home': return null;
+    case 'deck': return d ? deckParent(d) : id === '__due' ? '#/review' : '#/practice';
+    case 'flash': case 'learn': case 'write': case 'listen': case 'match': case 'test':
+    case 'quiz': case 'artikel': case 'verbs': return id ? poolHome(id) : '#/practice';
+    case 'grammar': return id ? '#/grammar' : '#/';
+    case 'edit': return id ? '#/deck/' + enc(id) : '#/course/mine';
+    case 'new': case 'import': return '#/course/mine';
+    default: return '#/';
+  }
+};
+UI.goBack = function () {
+  if (UI.navIndex > 0) { history.back(); return; }
+  location.hash = UI.parentHash() || '#/';
 };
 
 /* ------------------------------------------------------------ thanh bên */
