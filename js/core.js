@@ -17,6 +17,9 @@ DD.addLessons = function (level, book, list) {
   (list || []).forEach(function (L) { DD.rawLessons.push(Object.assign({ level: level, book: book }, L)); });
 };
 DD.addGrammar = function (list) { (list || []).forEach(function (g) { DD.grammar.push(g); }); };
+/* câu luyện bổ sung cho một bài ngữ pháp (data/grammar-more-*.js) */
+DD.moreExercises = {};
+DD.addExercises = function (id, list) { DD.moreExercises[id] = (DD.moreExercises[id] || []).concat(list || []); };
 
 /* ------------------------------------------------------------------ utils */
 var U = DD.util = {};
@@ -189,7 +192,17 @@ DD.build = function () {
       }) });
   });
   DD.grammarById = {};
-  DD.grammar.forEach(function (g, i) { g.index = i; DD.grammarById[g.id] = g; });
+  DD.grammar.forEach(function (g, i) {
+    g.index = i; DD.grammarById[g.id] = g;
+    if (!g._merged) {
+      g.exercises = (g.exercises || []).concat(DD.moreExercises[g.id] || []);
+      g._merged = true;
+    }
+    g.exercises.forEach(function (e, k) {
+      e.key = g.id + '#' + k;
+      if (e.type === 'tf' && !e.options) { e.truth = !!e.answer; e.options = ['Đúng', 'Sai']; e.answer = e.truth ? 0 : 1; }
+    });
+  });
 };
 
 DD.lessonsOf = function (level) { return DD.decks.filter(function (d) { return d.kind === 'lesson' && d.level === level; }); };

@@ -105,7 +105,8 @@ V.home = function () {
     qtile('#/artikel', 'tag', 'der · die · das', 'Đoán giống danh từ, có chuỗi đúng liên tiếp', '#2f6fe0') +
     qtile('#/verbs', 'verb', 'Động từ bất quy tắc', 'Luyện Perfekt và Präteritum', '#7b4ce6') +
     qtile('#/quiz', 'quiz', 'Quiz tự luận', 'Chọn bài, gõ đáp án, kiểm tra từng câu', '#0f9488') +
-    qtile('#/listen/__all', 'ear', 'Nghe – viết', 'Nghe phát âm rồi gõ lại từ', '#c96f0a') + '</div>';
+    qtile('#/listen/__all', 'ear', 'Nghe – viết', 'Nghe phát âm rồi gõ lại từ', '#c96f0a') +
+    qtile('#/gpractice', 'book', 'Luyện ngữ pháp', 'Từng câu một, ôn lại câu sai', '#d1477a') + '</div>';
   h += '</div>';
   UI.view.innerHTML = h;
 };
@@ -316,7 +317,8 @@ V.review = function () {
     qtile('#/deck/__star', 'star', 'Từ gắn sao (' + star.length + ')', 'Những từ bạn đã đánh dấu', '#e9a800') +
     qtile('#/deck/__hard', 'target', 'Từ hay sai (' + hard.length + ')', 'Tối đa 60 từ bạn sai nhiều nhất', '#d63a3a') +
     qtile('#/quiz/__due', 'quiz', 'Quiz thẻ đến hạn', 'Ôn bằng cách gõ đáp án', '#0f9488') +
-    qtile('#/match/__hard', 'grid', 'Ghép thẻ từ hay sai', 'Ôn nhanh dạng trò chơi', '#16834a') + '</div></div>';
+    qtile('#/match/__hard', 'grid', 'Ghép thẻ từ hay sai', 'Ôn nhanh dạng trò chơi', '#16834a') +
+    qtile('#/gpractice/wrong', 'book', 'Câu ngữ pháp hay sai (' + DD.gWrongItems().length + ')', 'Làm lại các câu ngữ pháp từng sai', '#7b4ce6') + '</div></div>';
   UI.view.innerHTML = h;
 };
 
@@ -325,6 +327,7 @@ V.practice = function () {
   var h = '<div class="page"><h1>Luyện tập</h1><p class="sub">Chọn kiểu luyện. Mỗi kiểu đều cho phép chọn nguồn từ: một Lektion, cả cấp độ, hoặc từ đang ôn.</p>';
   h += '<div class="qgrid">' +
     qtile('#/quiz', 'quiz', 'Quiz tự luận', 'Chọn nhiều bài, gõ đáp án, gợi ý từng chữ', '#0f9488') +
+    qtile('#/gpractice', 'book', 'Luyện ngữ pháp', 'Câu viết sẵn + câu tự sinh, ôn câu sai', '#d1477a') +
     qtile('#/artikel', 'tag', 'der · die · das', 'Luyện giống danh từ với chuỗi điểm', '#2f6fe0') +
     qtile('#/verbs', 'verb', 'Động từ bất quy tắc', 'Gõ dạng Perfekt / Präteritum', '#7b4ce6') +
     (DD.tts.ok ? qtile('#/listen/__all', 'ear', 'Nghe – viết', 'Chép chính tả từ nghe được', '#d1477a') : '') +
@@ -345,7 +348,8 @@ V.practice = function () {
 V.grammar = function (id, params) {
   if (id) return lesson(id);
   var lv = (params && params.lv) || 'all';
-  var h = '<div class="page"><h1>Ngữ pháp</h1><p class="sub">' + DD.grammar.length + ' bài theo tiến trình Menschen A1 → B1. Mỗi bài có bảng tra, mẹo ghi nhớ và bài tập tự chấm (trắc nghiệm, điền từ, sắp xếp câu).</p>' +
+  var h = '<div class="page"><h1>Ngữ pháp</h1><p class="sub">' + DD.grammar.length + ' bài theo tiến trình Menschen A1 → B1 với ' + DD.grammar.reduce(function (a, g) { return a + g.exercises.length; }, 0) + ' câu luyện viết sẵn (trắc nghiệm, điền từ, sắp xếp câu, đúng/sai) và câu tự sinh không giới hạn.</p>' +
+    gpHero() +
     '<div class="chips" id="gchips">' + [['all', 'Tất cả']].concat(DD.levels.map(function (l) { return [l, l]; })).map(function (c) {
       return '<button class="chip' + (lv === c[0] ? ' on' : '') + '" data-lv="' + c[0] + '">' + (c[0] !== 'all' ? '<span class="dot" style="background:' + lvColor(c[0]) + '"></span>' : '') + c[1] + '</button>'; }).join('') + '</div>';
   DD.levels.forEach(function (L) {
@@ -353,16 +357,26 @@ V.grammar = function (id, params) {
     var list = DD.grammar.filter(function (g) { return g.level === L; });
     h += '<div class="sechead"><h2>' + L + ' · ' + DD.levelInfo[L].label + '</h2><span class="muted small">' + list.length + ' bài</span></div><div class="deckgrid">';
     list.forEach(function (g) {
-      var done = S.grammarDone && S.grammarDone[g.id];
-      h += '<a class="card gcard" href="#/grammar/' + enc(g.id) + '"><div class="row between">' + UI.lvTag(g.level) + (done ? '<span class="tag good">' + ic('check', 'sm') + done + '</span>' : '') + '</div>' +
-        '<h3>' + esc(g.title) + '</h3><p>' + esc(g.summary) + '</p><div class="foot"><span class="tag">' + (g.exercises || []).length + ' bài tập</span>' +
-        (g.lektion || []).slice(0, 3).map(function (l) { return '<span class="tag">' + l.replace('-', ' · L') + '</span>'; }).join('') + '</div></a>';
+      var m = DD.gMastery(g);
+      h += '<a class="card gcard" href="#/grammar/' + enc(g.id) + '"><div class="row between">' + UI.lvTag(g.level) + (m.pct >= 80 ? '<span class="tag good">' + ic('check', 'sm') + 'Thành thạo</span>' : m.wrong ? '<span class="tag warn">' + m.wrong + ' câu sai</span>' : '') + '</div>' +
+        '<h3>' + esc(g.title) + '</h3><p>' + esc(g.summary) + '</p>' +
+        '<div class="foot" style="gap:10px"><span class="small muted" style="white-space:nowrap">' + m.done + '/' + m.total + ' câu</span><div class="bar" style="flex:1"><i style="width:' + m.pct + '%"></i></div><span class="small muted">' + m.pct + '%</span></div></a>';
     });
     h += '</div>';
   });
   UI.view.innerHTML = h + '</div>';
   $$('#gchips .chip').forEach(function (b) { b.onclick = function () { location.hash = '#/grammar' + (b.getAttribute('data-lv') === 'all' ? '' : '?lv=' + b.getAttribute('data-lv')); }; });
 };
+function gpHero() {
+  var wrong = DD.gWrongItems().length, total = 0, done = 0;
+  DD.grammar.forEach(function (g) { var m = DD.gMastery(g); total += m.total; done += m.done; });
+  return '<div class="herogrid" style="margin-bottom:22px"><div class="hero"><div class="eyebrow">Luyện ngữ pháp</div><h2>Luyện từng câu, nhớ lâu hơn</h2>' +
+    '<p>Chọn bài hoặc cả cấp độ; câu sai được hỏi lại và lưu để ôn. Mỗi lượt có thêm câu tự sinh từ bảng ngữ pháp và từ vựng.</p>' +
+    '<div class="row"><a class="btn lg" href="#/gpractice">' + ic('sparkle') + 'Bắt đầu luyện</a>' + (wrong ? '<a class="btn lg glass" href="#/gpractice/wrong">' + ic('repeat') + 'Ôn ' + wrong + ' câu sai</a>' : '') + '</div></div>' +
+    '<div class="card goalbox"><div class="top">' + UI.ring(total ? Math.round(done / total * 100) : 0, 86, 'var(--accent)', null, 11) +
+    '<div><b style="font-size:16px">Tiến độ ngữ pháp</b><div class="muted small">' + done + ' / ' + total + ' câu viết sẵn đã làm đúng</div></div></div>' +
+    '<div class="row" style="gap:6px">' + DD.levels.map(function (L) { return '<a class="btn sm" href="#/gpractice/level-' + L + '">Luyện cả ' + L + '</a>'; }).join('') + '</div></div></div>';
+}
 function lesson(id) {
   var g = DD.grammarById[id];
   if (!g) { UI.view.innerHTML = '<div class="page">' + UI.empty('book', 'Không tìm thấy bài ngữ pháp này', '', '<a class="btn primary" href="#/grammar">Tất cả bài ngữ pháp</a>') + '</div>'; return; }
@@ -371,6 +385,11 @@ function lesson(id) {
   var h = '<div class="page narrow">' + UI.crumb('#/grammar', 'Ngữ pháp') +
     '<div class="deckmeta">' + UI.lvTag(g.level) + '<span class="tag">Bài ' + (idx + 1) + ' / ' + list.length + '</span></div>' +
     '<h1>' + esc(g.title) + '</h1><p class="sub">' + esc(g.summary) + '</p>';
+  var gm = DD.gMastery(g);
+  h += '<div class="card progcard" style="margin:-6px 0 18px">' + UI.ring(gm.pct, 58, lvColor(g.level), null, 11) +
+    '<div class="grow"><b>Mức thành thạo</b><div class="muted small">' + gm.done + ' / ' + gm.total + ' câu viết sẵn đã làm đúng' + (gm.wrong ? ' · <span style="color:var(--bad)">' + gm.wrong + ' câu đang sai</span>' : '') + (gm.tries ? ' · ' + gm.tries + ' lượt trả lời' : '') + '</div></div>' +
+    '<div class="row"><a class="btn primary" href="#/gpractice/' + enc(g.id) + '">' + ic('sparkle', 'sm') + 'Luyện ' + (S.settings.gN || 15) + ' câu</a>' +
+    (gm.wrong ? '<a class="btn" href="#/gpractice/' + enc(g.id) + '?n=' + Math.max(gm.wrong, 5) + '">' + ic('repeat', 'sm') + 'Ôn câu sai</a>' : '') + '</div></div>';
   if (rel.length) h += '<div class="glinks" style="margin:-8px 0 20px">' + rel.map(function (d) { return '<a class="glink" href="#/deck/' + enc(d.id) + '">' + ic('layers', 'sm') + d.level + ' · L' + d.n + ': ' + esc(d.title) + '</a>'; }).join('') + '</div>';
   if ((g.sections || []).length > 2) h += '<div class="toc">' + g.sections.map(function (s, i) { return s.heading ? '<a href="#/grammar/' + enc(id) + '" data-jump="s' + i + '">' + esc(s.heading) + '</a>' : ''; }).join('') + (g.exercises && g.exercises.length ? '<a href="#/grammar/' + enc(id) + '" data-jump="exs">Bài tập</a>' : '') + '</div>';
   h += '<div class="lessonbody">';
@@ -381,7 +400,8 @@ function lesson(id) {
   h += '</div>';
   var ex = g.exercises || [];
   if (ex.length) {
-    h += '<div class="sechead" id="exs"><h2>Bài tập</h2><div class="row"><span class="muted small" id="exScore">' + ex.length + ' câu</span><button class="btn sm ghost" id="exReset">' + ic('repeat', 'sm') + 'Làm lại</button></div></div><div class="lessonbody" id="exbox"></div>';
+    h += '<div class="sechead" id="exs"><div><h2>Bài tập</h2><p>Làm lần lượt từng câu bên dưới, hoặc <a href="#/gpractice/' + enc(g.id) + '">luyện từng câu một</a> với câu tự sinh không giới hạn.</p></div><div class="row"><span class="muted small" id="exScore">' + ex.length + ' câu</span><button class="btn sm ghost" id="exReset">' + ic('repeat', 'sm') + 'Làm lại</button></div></div><div class="lessonbody" id="exbox"></div>' +
+      '<div class="card pad row between" style="max-width:840px;margin-top:6px"><span><b>Muốn luyện thêm?</b><span class="muted small" style="display:block">Mỗi lượt chọn câu khác nhau, ưu tiên câu bạn từng sai' + (DD.gHasAuto(g.id) ? ', kèm câu tự sinh từ bảng và từ vựng' : '') + '.</span></span><a class="btn primary" href="#/gpractice/' + enc(g.id) + '">' + ic('sparkle', 'sm') + 'Luyện tiếp</a></div>';
   }
   h += '<div class="lessonnav">' +
     (idx > 0 ? '<a class="card navcard" href="#/grammar/' + enc(list[idx - 1].id) + '"><small>' + ic('left', 'sm') + 'Bài trước</small><b>' + esc(list[idx - 1].title) + '</b></a>' : '') +
@@ -393,18 +413,19 @@ function lesson(id) {
     S.grammarDone = S.grammarDone || {};
     S.grammarDone[g.id] = right + '/' + total; DD.save();
     if (right === total) UI.confetti();
-  }, function (n, right) { $('#exScore').textContent = 'Đã làm ' + n + '/' + ex.length + ' · đúng ' + right; });
+  }, function (n, right) { $('#exScore').textContent = 'Đã làm ' + n + '/' + ex.length + ' · đúng ' + right; }, g.id);
     $('#exReset').onclick = function () { lesson(id); var t = document.getElementById('exs'); if (t) t.scrollIntoView(); };
   }
 }
 
 /* Bộ bài tập: choice / fill / order */
-DD.exercises = function (box, ex, onDone, onStep) {
+DD.exercises = function (box, ex, onDone, onStep, gid) {
   var answered = {}, right = 0;
   var h = '';
   ex.forEach(function (e, i) {
-    h += '<div class="card ex-item" id="exI' + i + '"><div class="q"><span class="qn">' + (i + 1) + '</span><div>' + UI.inl(e.q) + '</div></div>';
-    if (e.type === 'choice') {
+    var qhtml = e.type === 'tf' ? '<span class="muted small">Câu sau đúng hay sai ngữ pháp?</span><br>„' + esc(e.q) + '“' : UI.inl(e.q).replace(/___/g, '<span style="color:var(--accent)">___</span>');
+    h += '<div class="card ex-item" id="exI' + i + '"><div class="q"><span class="qn">' + (i + 1) + '</span><div>' + qhtml + '</div></div>';
+    if (e.type === 'choice' || e.type === 'tf') {
       h += '<div class="opts">' + (e.options || []).map(function (o, j) {
         return '<button class="opt" data-ex="' + i + '" data-j="' + j + '"><span class="k">' + String.fromCharCode(65 + j) + '</span><span>' + esc(o) + '</span></button>'; }).join('') + '</div>';
     } else if (e.type === 'order') {
@@ -424,7 +445,8 @@ DD.exercises = function (box, ex, onDone, onStep) {
     answered[i] = 1; if (ok) right++;
     var item = box.querySelector('#exI' + i); item.classList.add(ok ? 'good' : 'bad');
     var e = ex[i];
-    box.querySelector('#gfb' + i).innerHTML = (ok ? '<b style="color:var(--good)">Đúng.</b> ' : '<b style="color:var(--bad)">' + (e.type === 'choice' ? 'Chưa đúng.' : 'Đáp án: ' + esc(e.answer) + '.') + '</b> ') + UI.inl(e.explain || '');
+    if (DD.gRecord) DD.gRecord(e.key, gid, ok);
+    box.querySelector('#gfb' + i).innerHTML = (ok ? '<b style="color:var(--good)">Đúng.</b> ' : '<b style="color:var(--bad)">' + (e.type === 'choice' || e.type === 'tf' ? 'Chưa đúng.' : 'Đáp án: ' + esc(e.answer) + '.') + '</b> ') + UI.inl(e.explain || '');
     var n = Object.keys(answered).length;
     if (onStep) onStep(n, right);
     if (n === ex.length && onDone) onDone(right, ex.length);

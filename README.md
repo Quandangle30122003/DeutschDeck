@@ -8,8 +8,13 @@ Tiến độ lưu trong `localStorage` của trình duyệt. Nhớ vào **Tiến
 - **72 Lektion** theo đúng thứ tự giáo trình *Menschen* A1, A2, B1 (8 Modul mỗi cấp), khoảng **1.700 từ**.
   Mỗi từ có nghĩa tiếng Việt, số nhiều (danh từ) hoặc 3 dạng động từ, câu ví dụ và bản dịch.
   Từ vựng và câu ví dụ được biên soạn riêng theo chủ đề từng bài, **không** chép danh sách từ của sách.
-- **46 bài ngữ pháp** A1–B1, có bảng tra, mẹo và bài tập tự chấm (trắc nghiệm, điền từ, sắp xếp câu).
-  Mỗi Lektion liên kết tới các bài ngữ pháp liên quan và ngược lại.
+- **46 bài ngữ pháp** A1–B1, có bảng tra, mẹo và **635 câu luyện viết sẵn** (trắc nghiệm, điền từ,
+  sắp xếp câu, đúng/sai). Mỗi Lektion liên kết tới các bài ngữ pháp liên quan và ngược lại.
+- **Luyện ngữ pháp** (`#/gpractice`): hỏi từng câu một, giải thích ngay, câu sai được hỏi lại trong lượt
+  và lưu vào mục *Ôn câu sai*. Ngoài câu viết sẵn còn có **câu tự sinh không giới hạn** từ bảng ngữ pháp
+  (chia động từ, đại từ, mạo từ…) và từ vựng của lộ trình (giống danh từ, Akkusativ/Dativ, đại từ sở hữu,
+  số nhiều, đuôi tính từ, Perfekt, Präteritum, động từ tách, so sánh, giới từ hai cách…).
+  Mỗi bài có thanh *mức thành thạo*.
 - **9 chế độ học**: Học (trắc nghiệm → tự viết), Lật thẻ, Viết, Nghe – viết, Ghép thẻ, der/die/das,
   Động từ (Perfekt/Präteritum), Kiểm tra, Quiz.
 - **Ôn tập giãn cách**: 8 hộp, khoảng cách 0–1–2–4–8–16–32–64 ngày; dự báo số từ cần ôn 7 ngày tới.
@@ -27,11 +32,13 @@ js/core.js              dữ liệu, thẻ, lưu trữ, lịch ôn, chấm đáp
 js/ui.js                biểu tượng, thanh bên, tìm nhanh, hộp thoại, điều hướng
 js/views-main.js        trang: Hôm nay, Lộ trình, Bài học, Ôn tập, Ngữ pháp, Từ điển, Tiến độ, Cài đặt…
 js/views-study.js       các chế độ học
+js/grammar-practice.js  luyện ngữ pháp: câu tự sinh, lưu kết quả, ôn câu sai
 js/main.js              khởi động
 data/menschen-a1.js     từ vựng Lektion 1–24 (A1)
 data/menschen-a2.js     từ vựng Lektion 1–24 (A2)
 data/menschen-b1.js     từ vựng Lektion 1–24 (B1)
 data/grammar-a1.js …    bài ngữ pháp theo cấp độ
+data/grammar-more-*.js  câu luyện bổ sung cho từng bài ngữ pháp
 data/extra/             bộ chủ đề của phiên bản cũ + file "Xuất file" bạn tự thêm
 ```
 
@@ -64,9 +71,19 @@ Trong `data/grammar-*.js` thêm một object vào `DD.addGrammar([...])`:
   exercises: [
     { type: 'choice', q: '…', options: ['a', 'b'], answer: 0, explain: '…' },
     { type: 'fill',   q: '… ___ …', answer: 'wird', accept: ['wird'], explain: '…' },
-    { type: 'order',  q: 'Sắp xếp …', words: ['Ich', 'komme', 'morgen'], answer: 'Ich komme morgen', explain: '…' }
+    { type: 'order',  q: 'Sắp xếp …', words: ['Ich', 'komme', 'morgen'], answer: 'Ich komme morgen', explain: '…' },
+    { type: 'tf',     q: 'Er habt zwei Kinder.', answer: false, explain: 'er hat' }
   ] }
 ```
+
+Thêm câu luyện cho một bài có sẵn (không cần sửa file bài): trong `data/grammar-more-*.js`
+
+```js
+DD.addExercises('perfekt', [ { type: 'fill', q: 'Ich habe ___. (schlafen)', answer: 'geschlafen', explain: '…' } ]);
+```
+
+Câu tự sinh từ bảng được cấu hình trong `js/grammar-practice.js` (đối tượng `DRILLS`: bài nào, bảng nào);
+câu tự sinh từ từ vựng ở `GENS` / `GEN_MAP`.
 
 ## Chuyển từ phiên bản cũ
 

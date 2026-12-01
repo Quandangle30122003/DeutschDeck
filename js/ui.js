@@ -60,7 +60,6 @@ var ic = UI.ic;
 UI.inl = function (s) {
   return esc(s).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
     .replace(/\*([^*\s][^*]*?)\*/g, '<em>$1</em>')
-    .replace(/__(.+?)__/g, '<em>$1</em>')
     .replace(/`(.+?)`/g, '<code>$1</code>');
 };
 UI.md = function (t) {
@@ -243,7 +242,7 @@ var PAGES = [
   ['Hôm nay', '#/', 'home'], ['Lộ trình Menschen A1', '#/course/A1', 'map'], ['Lộ trình Menschen A2', '#/course/A2', 'map'],
   ['Lộ trình Menschen B1', '#/course/B1', 'map'], ['Ôn tập', '#/review', 'repeat'], ['Luyện tập', '#/practice', 'dumbbell'],
   ['Luyện der / die / das', '#/artikel', 'tag'], ['Luyện động từ bất quy tắc', '#/verbs', 'verb'], ['Quiz', '#/quiz', 'quiz'],
-  ['Ngữ pháp', '#/grammar', 'book'], ['Từ điển', '#/words', 'list'], ['Tiến độ', '#/stats', 'chart'], ['Cài đặt', '#/settings', 'settings'],
+  ['Ngữ pháp', '#/grammar', 'book'], ['Luyện ngữ pháp', '#/gpractice', 'sparkle'], ['Từ điển', '#/words', 'list'], ['Tiến độ', '#/stats', 'chart'], ['Cài đặt', '#/settings', 'settings'],
   ['Tạo bộ từ mới', '#/new', 'plus'], ['Nhập danh sách từ', '#/import', 'upload']
 ];
 UI.palette = function (initial) {
@@ -376,6 +375,7 @@ UI.parentHash = function (r) {
     case 'flash': case 'learn': case 'write': case 'listen': case 'match': case 'test':
     case 'quiz': case 'artikel': case 'verbs': return id ? poolHome(id) : '#/practice';
     case 'grammar': return id ? '#/grammar' : '#/';
+    case 'gpractice': return id && DD.grammarById[id] ? '#/grammar/' + enc(id) : '#/grammar';
     case 'edit': return id ? '#/deck/' + enc(id) : '#/course/mine';
     case 'new': case 'import': return '#/course/mine';
     default: return '#/';
@@ -396,6 +396,7 @@ UI.renderNav = function (name, arg) {
     active = arg === '__due' ? 'review' : d && d.kind === 'lesson' ? 'course' : (arg && /^(__|level-|mix:)/.test(arg)) ? 'practice' : 'course';
   }
   if (['quiz', 'artikel', 'verbs'].indexOf(name) > -1) active = 'practice';
+  if (name === 'gpractice') active = 'grammar';
   if (['new', 'edit', 'import'].indexOf(name) > -1) active = 'course';
   function item(key, icon, label, short, href, extra, count) {
     return '<a class="navlink' + (active === key ? ' on' : '') + (extra ? ' extra' : '') + '" href="' + href + '">' + ic(icon) +
