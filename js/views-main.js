@@ -41,6 +41,16 @@ V.home = function () {
   h += '<div class="hello"><div><h1>' + greet + '</h1><p class="sub">' + greetVi + '. Mỗi ngày một chút – ôn đúng lúc sẽ nhớ lâu.</p></div>' +
     (streak ? '<span class="streakpill">' + ic('flame', 'sm') + streak + ' ngày liên tiếp</span>' : '') + '</div>';
 
+  // nhắc sao lưu
+  var bkDays = DD.pwa ? DD.pwa.backupDue() : 0;
+  if (bkDays) {
+    h += '<div class="notice" id="bkNote">' + ic('shield') + '<div class="grow"><b>' +
+      (S.lastBackup ? 'Đã ' + bkDays + ' ngày bạn chưa sao lưu' : 'Bạn chưa sao lưu tiến độ lần nào') + '</b>' +
+      '<small>Tiến độ chỉ nằm trong trình duyệt này. Tải một bản sao lưu để không mất khi xoá dữ liệu duyệt web hay đổi máy.</small></div>' +
+      '<div class="row"><button class="btn sm primary" id="bkNow">' + ic('download', 'sm') + 'Sao lưu ngay</button>' +
+      '<button class="btn sm ghost" id="bkLater">Để sau</button></div></div>';
+  }
+
   // hero
   h += '<div class="herogrid"><div class="hero">';
   if (due) {
@@ -109,6 +119,10 @@ V.home = function () {
     qtile('#/gpractice', 'book', 'Luyện ngữ pháp', 'Từng câu một, ôn lại câu sai', '#d1477a') + '</div>';
   h += '</div>';
   UI.view.innerHTML = h;
+  if (bkDays) {
+    $('#bkNow').onclick = function () { DD.backup(); $('#bkNote').remove(); UI.toast('Đã tải bản sao lưu. Hãy cất file .json ở nơi an toàn (Google Drive, email…).'); };
+    $('#bkLater').onclick = function () { DD.pwa.snoozeBackup(); $('#bkNote').remove(); };
+  }
 };
 function qtile(href, icon, title, text, color) {
   return '<a class="card qtile" href="' + href + '" style="--c:' + color + '"><span class="si">' + ic(icon) + '</span><span><b>' + title + '</b><small>' + text + '</small></span></a>';
@@ -614,7 +628,7 @@ V.stats = function () {
   $('#rs').onchange = function () { DD.restore(this.files[0]); };
   $('#rp').onclick = function () {
     UI.confirm('Xóa toàn bộ tiến độ?', 'Lịch sử học, sao và kỷ lục sẽ bị xóa. Bộ từ tự tạo và cài đặt vẫn được giữ. Không thể hoàn tác.', 'Xóa tiến độ', function () {
-      S.cards = {}; S.days = {}; S.best = {}; S.grammarDone = {}; DD.save(true); UI.toast('Đã xóa tiến độ'); UI.route();
+      S.cards = {}; S.days = {}; S.best = {}; S.grammarDone = {}; S.gq = {}; S.gstat = {}; DD.save(true); UI.toast('Đã xóa tiến độ'); UI.route();
     }, true);
   };
 };
@@ -672,7 +686,9 @@ V.settings = function () {
     '</div><div class="grouptitle">Phím tắt</div><div class="card setgroup">' +
     [[['Ctrl', 'K'], 'Tìm kiếm nhanh (hoặc phím /)'], [['Space'], 'Lật thẻ'], [['←', '→'], 'Chuyển thẻ'], [['1', '2', '3', '4'], 'Chọn đáp án / der-die-das'], [['S'], 'Gắn sao'], [['Enter'], 'Kiểm tra / câu tiếp'], [['Esc'], 'Thoát chế độ học']].map(function (r) {
       return '<div class="switchrow"><span>' + r[1] + '</span><span class="row" style="gap:4px">' + r[0].map(function (k) { return '<kbd>' + k + '</kbd>'; }).join('') + '</span></div>'; }).join('') +
-    '</div><div class="grouptitle">Dữ liệu</div><div class="card setgroup"><div class="switchrow"><div><b>Sao lưu & khôi phục</b><small>' + (S.lastBackup ? 'Lần sao lưu gần nhất: ' + new Date(S.lastBackup).toLocaleDateString('vi-VN') : 'Bạn chưa sao lưu lần nào') + '</small></div><a class="btn sm" href="#/stats">Mở</a></div></div>' +
+    '</div>' + appGroup() +
+    '<div class="grouptitle">Dữ liệu</div><div class="card setgroup"><div class="switchrow"><div><b>Sao lưu & khôi phục</b><small>' + (S.lastBackup ? 'Lần sao lưu gần nhất: ' + new Date(S.lastBackup).toLocaleDateString('vi-VN') : 'Bạn chưa sao lưu lần nào') +
+    '. Mỗi trình duyệt và mỗi bản cài giữ dữ liệu riêng – dùng file sao lưu để chuyển sang máy khác.</small></div><span class="row" style="gap:6px;flex-wrap:nowrap"><button class="btn sm" id="sBk">' + ic('download', 'sm') + 'Sao lưu</button><a class="btn sm ghost" href="#/stats">Khôi phục…</a></span></div></div>' +
     '<p class="muted small" style="margin-top:18px">Nếu Windows chưa có giọng Đức: <b>Settings → Time & language → Language & region → Add a language → Deutsch</b>, chọn cài “Text-to-speech”, rồi mở lại trình duyệt.</p></div>';
   UI.view.innerHTML = h;
   function wireSeg(id, cb) { $$('#' + id + ' button').forEach(function (b) { b.onclick = function () { $$('#' + id + ' button').forEach(function (x) { x.classList.toggle('on', x === b); }); cb(b.getAttribute('data-v')); }; }); }
@@ -687,7 +703,43 @@ V.settings = function () {
   $('#sTest').onclick = function () { DD.tts.speak('Guten Tag! Ich lerne Deutsch.', { force: true }); };
   $('#sGoal').onchange = function () { g.goal = Math.max(5, Math.min(500, +this.value || 30)); this.value = g.goal; DD.save(); UI.paintGoal(); };
   $('#sLen').onchange = function () { g.testLen = Math.max(4, Math.min(60, +this.value || 20)); this.value = g.testLen; DD.save(); };
+  $('#sBk').onclick = function () { DD.backup(); UI.route(); UI.toast('Đã tải bản sao lưu'); };
+  wireAppGroup();
 };
+
+/* nhóm "Ứng dụng" trong Cài đặt: cài lên máy, chạy offline, giữ dữ liệu */
+var ONLINE_URL = 'https://quandangle30122003.github.io/DeutschDeck/';
+function appGroup() {
+  var P = DD.pwa; if (!P) return '';
+  var st = P.installState(), right = '', note = '';
+  if (st === 'installed') { note = 'Bạn đang dùng bản đã cài – mở từ biểu tượng DeutschDeck trên màn hình chính.'; right = '<span class="tag">' + ic('check', 'sm') + 'Đã cài</span>'; }
+  else if (st === 'can') { note = 'Cài để có biểu tượng riêng, mở toàn màn hình và học được khi không có mạng.'; right = '<button class="btn sm primary" id="sInstall">' + ic('phone', 'sm') + 'Cài ứng dụng</button>'; }
+  else if (st === 'ios') note = 'Trên iPhone/iPad: mở trang này bằng <b>Safari</b> → bấm nút <b>Chia sẻ</b> (ô vuông có mũi tên) → <b>Thêm vào MH chính</b>.';
+  else if (st === 'manual') note = 'Trên Chrome/Edge: mở menu <b>⋮</b> → <b>Cài đặt ứng dụng</b> hoặc <b>Thêm vào màn hình chính</b>. Trên iPhone dùng Safari → Chia sẻ → Thêm vào MH chính.';
+  else note = 'Bạn đang mở từ file trên máy. Để cài lên điện thoại, mở bản online <a href="' + ONLINE_URL + '" target="_blank" rel="noopener">' + ONLINE_URL.replace('https://', '') + '</a> rồi chọn “Thêm vào màn hình chính”.';
+  var off = P.web ? ('serviceWorker' in navigator ? 'Đã lưu sẵn toàn bộ bài học trên máy sau lần mở đầu tiên.' : 'Trình duyệt này không hỗ trợ chạy offline.') : 'Bản mở từ file luôn chạy được khi không có mạng.';
+  return '<div class="grouptitle">Ứng dụng</div><div class="card setgroup">' +
+    '<div class="switchrow"><div><b>Cài lên điện thoại / máy tính</b><small>' + note + '</small></div>' + right + '</div>' +
+    '<div class="switchrow"><div><b>Học khi không có mạng</b><small>' + off + '</small></div></div>' +
+    (P.web ? '<div class="switchrow hide" id="sPersistRow"><div><b>Bảo vệ dữ liệu</b><small id="sPersistTxt"></small></div><button class="btn sm hide" id="sPersist">' + ic('shield', 'sm') + 'Xin giữ lâu dài</button></div>' : '') +
+    '</div>';
+}
+function wireAppGroup() {
+  var P = DD.pwa; if (!P) return;
+  var ins = $('#sInstall'); if (ins) ins.onclick = P.install;
+  if (!$('#sPersistRow')) return;
+  function paint(v) {
+    var row = $('#sPersistRow'); if (!row || v === null) return;
+    row.classList.remove('hide');
+    $('#sPersistTxt').textContent = v ? 'Trình duyệt đã đồng ý giữ dữ liệu học lâu dài, không tự dọn khi máy đầy bộ nhớ.'
+      : 'Trình duyệt có thể tự dọn dữ liệu khi máy thiếu bộ nhớ hoặc lâu không mở. Hãy xin giữ lâu dài và nhớ sao lưu.';
+    $('#sPersist').classList.toggle('hide', !!v);
+  }
+  P.checkPersist().then(paint);
+  $('#sPersist').onclick = function () {
+    P.askPersist().then(function (v) { paint(v); if (v === false) UI.toast('Trình duyệt chưa đồng ý. Cài app lên màn hình chính sẽ giúp được chấp nhận.'); });
+  };
+}
 
 /* ===================================================== TẠO / SỬA BỘ TỪ */
 V['new'] = function () { editor(null); };

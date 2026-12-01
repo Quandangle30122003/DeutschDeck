@@ -30,10 +30,5 @@ window.addEventListener('hashchange', UI.route);
 UI.route();
 
 if (migrated) setTimeout(function () { UI.toast('Đã chuyển ' + migrated + ' thẻ đã học từ phiên bản cũ sang lộ trình mới.'); }, 600);
-/* nhắc sao lưu nếu đã học nhiều mà lâu chưa sao lưu */
-var learned = Object.keys(S.cards).length;
-if (learned > 150 && (!S.lastBackup || Date.now() - S.lastBackup > 30 * 86400000) && !sessionStorage.getItem('dd-bk')) {
-  try { sessionStorage.setItem('dd-bk', '1'); } catch (e) {}
-  setTimeout(function () { UI.toast('Mẹo: vào Tiến độ → “Tải bản sao lưu” để không mất dữ liệu học.'); }, 2500);
-}
+/* nhắc sao lưu: xem thẻ nhắc trên Trang chủ (js/pwa.js → DD.pwa.backupDue) */
 })();

@@ -1,6 +1,7 @@
 # DeutschDeck – học tiếng Đức theo lộ trình Menschen A1 → B1
 
 Web chạy hoàn toàn offline: nhấp đôi `index.html` là dùng được (không cần server, không cần internet).
+Bản online (cài được lên điện thoại như app): **https://quandangle30122003.github.io/DeutschDeck/**
 Tiến độ lưu trong `localStorage` của trình duyệt. Nhớ vào **Tiến độ → Tải bản sao lưu** định kỳ.
 
 ## Có gì bên trong
@@ -33,7 +34,11 @@ js/ui.js                biểu tượng, thanh bên, tìm nhanh, hộp thoại, 
 js/views-main.js        trang: Hôm nay, Lộ trình, Bài học, Ôn tập, Ngữ pháp, Từ điển, Tiến độ, Cài đặt…
 js/views-study.js       các chế độ học
 js/grammar-practice.js  luyện ngữ pháp: câu tự sinh, lưu kết quả, ôn câu sai
+js/pwa.js               cài như app, giữ dữ liệu lâu dài, nhắc sao lưu
 js/main.js              khởi động
+sw.js                   service worker: lưu sẵn file để chạy offline khi cài từ bản online
+manifest.webmanifest    tên, icon, màu của app khi cài lên điện thoại
+icons/                  icon app (PNG)
 data/menschen-a1.js     từ vựng Lektion 1–24 (A1)
 data/menschen-a2.js     từ vựng Lektion 1–24 (A2)
 data/menschen-b1.js     từ vựng Lektion 1–24 (B1)
@@ -43,6 +48,19 @@ data/extra/             bộ chủ đề của phiên bản cũ + file "Xuất f
 ```
 
 Mọi file đều nạp bằng `<script src>` nên chạy được khi mở bằng `file://`.
+
+## Cài lên điện thoại (PWA)
+
+Bản online chạy trên GitHub Pages (Settings → Pages → nhánh `main`, thư mục `/`).
+
+- **Android (Chrome/Edge):** mở link → menu ⋮ → *Cài đặt ứng dụng* / *Thêm vào màn hình chính*
+  (hoặc vào **Cài đặt → Ứng dụng → Cài ứng dụng** trong web).
+- **iPhone/iPad:** mở link bằng **Safari** → nút *Chia sẻ* → *Thêm vào MH chính*.
+- Sau lần mở đầu tiên, app chạy được khi không có mạng. Khi có mạng, app luôn lấy bản mới nhất,
+  nên sửa code và đẩy lên `main` là người dùng tự nhận cập nhật – **không cần** đổi số phiên bản trong `sw.js`.
+  Thêm file JS/CSS mới chỉ cần khai báo trong `index.html`; `sw.js` tự đọc danh sách từ đó.
+- Mỗi nơi mở (file trên máy, link online, app đã cài trên iPhone) giữ tiến độ **riêng**.
+  Chuyển dữ liệu bằng *Sao lưu* → *Khôi phục*. Trang chủ nhắc sao lưu khi đã 7 ngày chưa sao lưu.
 
 ## Thêm / sửa từ vựng
 

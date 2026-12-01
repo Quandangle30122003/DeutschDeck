@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "DeutschDeck – Học tiếng Đức A1–B1",
+  "short_name": "DeutschDeck",
+  "description": "Học từ vựng và ngữ pháp tiếng Đức từ A1 đến B1, ôn tập theo lịch, chạy được khi không có mạng.",
+  "lang": "vi",
+  "dir": "ltr",
+  "start_url": "./#/",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#15171c",
+  "theme_color": "#3451d1",
+  "categories": ["education"],
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/maskable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Ôn tập hôm nay", "short_name": "Ôn tập", "url": "./#/review", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Luyện ngữ pháp", "short_name": "Ngữ pháp", "url": "./#/gpractice", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] },
+    { "name": "Tra từ", "short_name": "Tra từ", "url": "./#/words", "icons": [{ "src": "icons/icon-192.png", "sizes": "192x192" }] }
+  ]
+}

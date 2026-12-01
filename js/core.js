@@ -229,7 +229,8 @@ function readJSON(key) { try { return JSON.parse(localStorage.getItem(key)); } c
 function normalizeState(raw) {
   var st = freshState();
   if (!raw || typeof raw !== 'object') return st;
-  Object.keys(st).forEach(function (k) { if (raw[k] != null) st[k] = raw[k]; });
+  /* giữ mọi khóa đã lưu (gq, gstat, grammarDone, lastBackup…), kể cả khóa thêm về sau */
+  Object.keys(raw).forEach(function (k) { if (raw[k] != null) st[k] = raw[k]; });
   st.settings = Object.assign({}, DEFAULT_SETTINGS, raw.settings || {});
   ['cards', 'days', 'best'].forEach(function (k) { if (!st[k] || typeof st[k] !== 'object' || Array.isArray(st[k])) st[k] = {}; });
   if (!Array.isArray(st.custom)) st.custom = [];
