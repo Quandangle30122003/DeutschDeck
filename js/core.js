@@ -242,14 +242,21 @@ var S = DD.S = normalizeState(readJSON(KEY));
 DD.needsMigration = !readJSON(KEY) && !!readJSON(OLD_KEY);
 
 var saveTimer = null;
+function writeState() {
+  try { localStorage.setItem(KEY, JSON.stringify(S)); }
+  catch (e) { if (DD.toast) DD.toast('Không lưu được tiến độ (bộ nhớ trình duyệt đầy hoặc bị chặn).'); }
+}
 DD.save = function (now) {
-  clearTimeout(saveTimer);
-  var run = function () {
-    try { localStorage.setItem(KEY, JSON.stringify(S)); }
-    catch (e) { if (DD.toast) DD.toast('Không lưu được tiến độ (bộ nhớ trình duyệt đầy hoặc bị chặn).'); }
-  };
-  if (now) run(); else saveTimer = setTimeout(run, 120);
+  clearTimeout(saveTimer); saveTimer = null;
+  if (now) writeState(); else saveTimer = setTimeout(function () { saveTimer = null; writeState(); }, 120);
 };
+/* đóng tab, tải lại trang, chuyển app (điện thoại): ghi ngay phần còn chờ lưu */
+DD.flushSave = function () {
+  if (saveTimer) { clearTimeout(saveTimer); saveTimer = null; writeState(); }
+};
+window.addEventListener('pagehide', DD.flushSave);
+window.addEventListener('beforeunload', DD.flushSave);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') DD.flushSave(); });
 DD.replaceState = function (raw) {
   var st = normalizeState(raw);
   Object.keys(S).forEach(function (k) { delete S[k]; });

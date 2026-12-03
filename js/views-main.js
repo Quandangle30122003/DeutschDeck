@@ -414,7 +414,7 @@ function lesson(id) {
   h += '</div>';
   var ex = g.exercises || [];
   if (ex.length) {
-    h += '<div class="sechead" id="exs"><div><h2>Bài tập</h2><p>Làm lần lượt từng câu bên dưới, hoặc <a href="#/gpractice/' + enc(g.id) + '">luyện từng câu một</a> với câu tự sinh không giới hạn.</p></div><div class="row"><span class="muted small" id="exScore">' + ex.length + ' câu</span><button class="btn sm ghost" id="exReset">' + ic('repeat', 'sm') + 'Làm lại</button></div></div><div class="lessonbody" id="exbox"></div>' +
+    h += '<div class="sechead" id="exs"><div><h2>Bài tập</h2><p>Làm lần lượt từng câu bên dưới, hoặc <a href="#/gpractice/' + enc(g.id) + '">luyện từng câu một</a> với câu tự sinh không giới hạn.</p></div><div class="row"><span class="muted small" id="exScore">' + ex.length + ' câu</span><button class="btn sm ghost hide" id="exRedoWrong">' + ic('repeat', 'sm') + 'Làm lại câu sai</button><button class="btn sm ghost hide" id="exReset">' + ic('repeat', 'sm') + 'Làm lại tất cả</button></div></div><div class="lessonbody" id="exbox"></div>' +
       '<div class="card pad row between" style="max-width:840px;margin-top:6px"><span><b>Muốn luyện thêm?</b><span class="muted small" style="display:block">Mỗi lượt chọn câu khác nhau, ưu tiên câu bạn từng sai' + (DD.gHasAuto(g.id) ? ', kèm câu tự sinh từ bảng và từ vựng' : '') + '.</span></span><a class="btn primary" href="#/gpractice/' + enc(g.id) + '">' + ic('sparkle', 'sm') + 'Luyện tiếp</a></div>';
   }
   h += '<div class="lessonnav">' +
@@ -422,102 +422,171 @@ function lesson(id) {
     (idx < list.length - 1 ? '<a class="card navcard next" href="#/grammar/' + enc(list[idx + 1].id) + '"><small>Bài tiếp theo' + ic('right', 'sm') + '</small><b>' + esc(list[idx + 1].title) + '</b></a>' : '') + '</div></div>';
   UI.view.innerHTML = h;
   $$('[data-jump]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); var t = document.getElementById(a.getAttribute('data-jump')); if (t) t.scrollIntoView({ behavior: 'smooth' }); }; });
-  if (ex.length) { DD.exercises($('#exbox'), ex, function (right, total) {
-    $('#exScore').textContent = 'Đúng ' + right + ' / ' + total;
-    S.grammarDone = S.grammarDone || {};
-    S.grammarDone[g.id] = right + '/' + total; DD.save();
-    if (right === total) UI.confetti();
-  }, function (n, right) { $('#exScore').textContent = 'Đã làm ' + n + '/' + ex.length + ' · đúng ' + right; }, g.id);
-    $('#exReset').onclick = function () { lesson(id); var t = document.getElementById('exs'); if (t) t.scrollIntoView(); };
+  if (ex.length) {
+    var renderEx = function (opts) {
+      DD.exercises($('#exbox'), ex, function (right, total) {
+        S.grammarDone = S.grammarDone || {};
+        S.grammarDone[g.id] = right + '/' + total; DD.save();
+        if (right === total) UI.confetti();
+      }, function (n, right, total) {
+        $('#exScore').textContent = n ? (n === total ? 'Đúng ' + right + ' / ' + total : 'Đã làm ' + n + '/' + total + ' · đúng ' + right) : total + ' câu';
+        $('#exReset').classList.toggle('hide', !n);
+        $('#exRedoWrong').classList.toggle('hide', n - right < 1);
+      }, g.id, opts);
+    };
+    renderEx();
+    var toEx = function () { var t = document.getElementById('exs'); if (t) t.scrollIntoView(); };
+    $('#exReset').onclick = function () { renderEx({ fresh: true }); toEx(); };
+    $('#exRedoWrong').onclick = function () { renderEx({ freshWrong: true }); toEx(); };
   }
 }
 
-/* Bộ bài tập: choice / fill / order */
-DD.exercises = function (box, ex, onDone, onStep, gid) {
-  var answered = {}, right = 0;
+/* Bộ bài tập: choice / fill / order / tf
+   Mỗi câu viết sẵn có khóa e.key ("idBài#số"). Kết quả lần làm gần nhất lưu trong S.gq
+   (DD.gGet) → khi mở lại trang, câu đã làm được hiện lại đúng như lúc làm.
+   opts.fresh = true: làm lại tất cả · opts.freshWrong = true: làm lại các câu sai */
+DD.exercises = function (box, ex, onDone, onStep, gid, opts) {
+  opts = opts || {};
+  var answered = {}, okSet = {};
+  function isOpt(e) { return e.type === 'choice' || e.type === 'tf'; }
+  function saved(e) {
+    if (opts.fresh || !e.key || !DD.gGet) return null;
+    var r = DD.gGet(e.key);
+    if (!r || (opts.freshWrong && !r.r)) return null;
+    return r;
+  }
+  function when(t) {
+    var d = new Date(t), now = new Date();
+    var hm = ('0' + d.getHours()).slice(-2) + ':' + ('0' + d.getMinutes()).slice(-2);
+    return d.toDateString() === now.toDateString() ? 'hôm nay ' + hm : d.toLocaleDateString('vi-VN');
+  }
+  function fbHTML(e, ok, r, i) {
+    var skipped = r && r.a === '';
+    return (ok ? '<b style="color:var(--good)">Đúng.</b> '
+      : '<b style="color:var(--bad)">' + (skipped ? 'Bỏ qua. ' : '') + (isOpt(e) ? 'Chưa đúng.' : 'Đáp án: ' + esc(e.answer) + '.') + '</b> ') +
+      UI.inl(e.explain || '') +
+      '<div class="exmeta">' + (r && r.t ? '<span>' + ic('clock', 'sm') + 'Đã làm ' + when(r.t) + '</span>' : '') +
+      '<button class="btn sm ghost" data-retry="' + i + '">' + ic('repeat', 'sm') + 'Làm lại câu này</button></div>';
+  }
+  function itemHTML(e, i, r) {
+    var done = !!r, ok = done && !!r.r, given = done && r.a != null ? r.a : null;
+    var qhtml = e.type === 'tf' ? '<span class="muted small">Câu sau đúng hay sai ngữ pháp?</span><br>„' + esc(e.q) + '“' : UI.inl(e.q).replace(/___/g, '<span style="color:var(--accent)">___</span>');
+    var h = '<div class="card ex-item' + (done ? (ok ? ' good' : ' bad') : '') + '" id="exI' + i + '"><div class="q"><span class="qn">' + (i + 1) + '</span><div>' + qhtml + '</div></div>';
+    if (isOpt(e)) {
+      var pick = given != null ? (e.options || []).indexOf(given) : -1;
+      h += '<div class="opts">' + (e.options || []).map(function (o, j) {
+        var cls = done ? (j === e.answer ? ' good' : j === pick && !ok ? ' bad' : '') : '';
+        return '<button class="opt' + cls + '" data-ex="' + i + '" data-j="' + j + '"' + (done ? ' disabled' : '') + '><span class="k">' + String.fromCharCode(65 + j) + '</span><span>' + esc(o) + '</span></button>'; }).join('') + '</div>';
+    } else if (e.type === 'order') {
+      if (done) {
+        h += '<div class="wo-line ' + (ok ? 'good' : 'bad') + '" id="woL' + i + '">' + (given ? given.split(' ').map(function (w) { return '<span class="wo-chip">' + esc(w) + '</span>'; }).join('') : '<span class="muted small" style="padding:0 6px">(đã làm trước đây)</span>') + '</div>';
+      } else {
+        var words = e.words.map(function (w, k) { return { w: w, k: k }; });
+        var sh = U.shuffle(words); if (sh.map(function (x) { return x.w; }).join(' ') === e.words.join(' ') && words.length > 1) sh = sh.slice(1).concat(sh[0]);
+        h += '<div class="wo-line" id="woL' + i + '"></div><div class="wo-bank" id="woB' + i + '">' + sh.map(function (x) { return '<button class="wo-chip" data-wo="' + i + '" data-k="' + x.k + '">' + esc(x.w) + '</button>'; }).join('') + '</div>' +
+          '<div class="row" style="margin-top:12px"><button class="btn primary sm" data-woc="' + i + '">Kiểm tra</button><button class="btn sm ghost" data-wor="' + i + '">Xóa</button></div>';
+      }
+    } else {
+      h += '<div class="qz-ans"><input class="answerin' + (done ? (ok ? ' good' : ' bad') : '') + '" id="gx' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (done && given == null ? '(đã làm trước đây)' : 'Điền vào chỗ trống') + '"' +
+        (done ? ' readonly value="' + esc(given || '') + '"' : '') + '><button class="btn primary" data-exf="' + i + '"' + (done ? ' disabled' : '') + '>Kiểm tra</button></div>' + (done ? '' : UI.umlautBar('gx' + i, true));
+    }
+    h += '<div class="exp" id="gfb' + i + '">' + (done ? fbHTML(e, ok, r, i) : '') + '</div></div>';
+    return h;
+  }
+  function step() {
+    var n = 0, right = 0;
+    Object.keys(answered).forEach(function (k) { n++; if (okSet[k]) right++; });
+    if (onStep) onStep(n, right, ex.length);
+    return { n: n, right: right };
+  }
+  function mark(i, ok, given) {
+    if (answered[i]) return;
+    answered[i] = 1; okSet[i] = ok;
+    var e = ex[i];
+    if (DD.gRecord) DD.gRecord(e.key, gid, ok, given);
+    var r = DD.gGet && e.key ? DD.gGet(e.key) : { t: Date.now(), a: given };
+    var item = box.querySelector('#exI' + i); item.classList.remove('good', 'bad'); item.classList.add(ok ? 'good' : 'bad');
+    box.querySelector('#gfb' + i).innerHTML = fbHTML(e, ok, r, i);
+    wireRetry(i);
+    var c = step();
+    if (c.n === ex.length && onDone) onDone(c.right, ex.length);
+  }
+  function wireRetry(i) {
+    var b = box.querySelector('[data-retry="' + i + '"]');
+    if (b) b.onclick = function () {
+      delete answered[i]; delete okSet[i];
+      var old = box.querySelector('#exI' + i), tmp = document.createElement('div');
+      tmp.innerHTML = itemHTML(ex[i], i, null);
+      var fresh = tmp.firstChild; old.parentNode.replaceChild(fresh, old);
+      wireItem(i); UI.wireUmlauts(fresh); step();
+      var f = fresh.querySelector('input,.opt,.wo-chip'); if (f && f.focus) f.focus({ preventScroll: true });
+    };
+  }
+  function wireItem(i) {
+    var e = ex[i], item = box.querySelector('#exI' + i);
+    wireRetry(i);
+    if (answered[i]) return;
+    item.querySelectorAll('[data-ex]').forEach(function (b) {
+      b.onclick = function () {
+        if (answered[i]) return;
+        var j = +b.getAttribute('data-j'), ok = j === e.answer;
+        item.querySelectorAll('.opt').forEach(function (x, k) {
+          if (k === e.answer) x.classList.add('good');
+          if (k === j && !ok) x.classList.add('bad');
+          x.disabled = true;
+        });
+        mark(i, ok, e.options[j]);
+      };
+    });
+    var fb = item.querySelector('[data-exf]');
+    if (fb) {
+      var inp = item.querySelector('#gx' + i);
+      fb.onclick = function () {
+        if (answered[i]) return;
+        if (!inp.value.trim()) { inp.focus(); return; }
+        var acc = (e.accept && e.accept.length ? e.accept.concat([e.answer]) : [e.answer]).map(U.fold);
+        var ok = acc.indexOf(U.fold(inp.value)) > -1;
+        inp.classList.add(ok ? 'good' : 'bad'); inp.readOnly = true; fb.disabled = true;
+        mark(i, ok, inp.value.trim());
+      };
+      inp.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); fb.click(); } };
+    }
+    var bank = item.querySelector('.wo-bank');
+    if (bank) {
+      var line = item.querySelector('#woL' + i);
+      bank.onclick = function (ev) {
+        var chip = ev.target.closest('.wo-chip'); if (!chip || answered[i] || chip.classList.contains('used')) return;
+        chip.classList.add('used');
+        var c = document.createElement('button'); c.className = 'wo-chip'; c.textContent = chip.textContent; c._src = chip;
+        line.appendChild(c);
+      };
+      line.onclick = function (ev) {
+        var c = ev.target.closest('.wo-chip'); if (!c || answered[i] || !c._src) return;
+        c._src.classList.remove('used'); c.remove();
+      };
+      item.querySelector('[data-wor]').onclick = function () { if (answered[i]) return; line.innerHTML = ''; bank.querySelectorAll('.wo-chip').forEach(function (c) { c.classList.remove('used'); }); };
+      item.querySelector('[data-woc]').onclick = function () {
+        if (answered[i]) return;
+        var got = Array.prototype.map.call(line.children, function (c) { return c.textContent; }).join(' ');
+        if (!got) return;
+        var ok = U.fold(got) === U.fold(e.answer);
+        line.classList.add(ok ? 'good' : 'bad');
+        this.disabled = true;
+        mark(i, ok, got);
+      };
+    }
+  }
+
   var h = '';
   ex.forEach(function (e, i) {
-    var qhtml = e.type === 'tf' ? '<span class="muted small">Câu sau đúng hay sai ngữ pháp?</span><br>„' + esc(e.q) + '“' : UI.inl(e.q).replace(/___/g, '<span style="color:var(--accent)">___</span>');
-    h += '<div class="card ex-item" id="exI' + i + '"><div class="q"><span class="qn">' + (i + 1) + '</span><div>' + qhtml + '</div></div>';
-    if (e.type === 'choice' || e.type === 'tf') {
-      h += '<div class="opts">' + (e.options || []).map(function (o, j) {
-        return '<button class="opt" data-ex="' + i + '" data-j="' + j + '"><span class="k">' + String.fromCharCode(65 + j) + '</span><span>' + esc(o) + '</span></button>'; }).join('') + '</div>';
-    } else if (e.type === 'order') {
-      var words = e.words.map(function (w, k) { return { w: w, k: k }; });
-      var sh = U.shuffle(words); if (sh.map(function (x) { return x.w; }).join(' ') === e.words.join(' ') && words.length > 1) sh = sh.slice(1).concat(sh[0]);
-      h += '<div class="wo-line" id="woL' + i + '"></div><div class="wo-bank" id="woB' + i + '">' + sh.map(function (x) { return '<button class="wo-chip" data-wo="' + i + '" data-k="' + x.k + '">' + esc(x.w) + '</button>'; }).join('') + '</div>' +
-        '<div class="row" style="margin-top:12px"><button class="btn primary sm" data-woc="' + i + '">Kiểm tra</button><button class="btn sm ghost" data-wor="' + i + '">Xóa</button></div>';
-    } else {
-      h += '<div class="qz-ans"><input class="answerin" id="gx' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Điền vào chỗ trống"><button class="btn primary" data-exf="' + i + '">Kiểm tra</button></div>' + UI.umlautBar('gx' + i, true);
-    }
-    h += '<div class="exp" id="gfb' + i + '"></div></div>';
+    var r = saved(e);
+    if (r) { answered[i] = 1; okSet[i] = !!r.r; }
+    h += itemHTML(e, i, r);
   });
   box.innerHTML = h;
   UI.wireUmlauts(box);
-  function mark(i, ok, given) {
-    if (answered[i]) return;
-    answered[i] = 1; if (ok) right++;
-    var item = box.querySelector('#exI' + i); item.classList.add(ok ? 'good' : 'bad');
-    var e = ex[i];
-    if (DD.gRecord) DD.gRecord(e.key, gid, ok);
-    box.querySelector('#gfb' + i).innerHTML = (ok ? '<b style="color:var(--good)">Đúng.</b> ' : '<b style="color:var(--bad)">' + (e.type === 'choice' || e.type === 'tf' ? 'Chưa đúng.' : 'Đáp án: ' + esc(e.answer) + '.') + '</b> ') + UI.inl(e.explain || '');
-    var n = Object.keys(answered).length;
-    if (onStep) onStep(n, right);
-    if (n === ex.length && onDone) onDone(right, ex.length);
-  }
-  box.querySelectorAll('[data-ex]').forEach(function (b) {
-    b.onclick = function () {
-      var i = +b.getAttribute('data-ex'), j = +b.getAttribute('data-j'), e = ex[i];
-      if (answered[i]) return;
-      var ok = j === e.answer;
-      b.parentNode.querySelectorAll('.opt').forEach(function (x, k) {
-        if (k === e.answer) x.classList.add('good');
-        if (k === j && !ok) x.classList.add('bad');
-        x.disabled = true;
-      });
-      mark(i, ok);
-    };
-  });
-  box.querySelectorAll('[data-exf]').forEach(function (b) {
-    var i = +b.getAttribute('data-exf'), e = ex[i], inp = box.querySelector('#gx' + i);
-    b.onclick = function () {
-      if (answered[i]) return;
-      if (!inp.value.trim()) { inp.focus(); return; }
-      var acc = (e.accept && e.accept.length ? e.accept.concat([e.answer]) : [e.answer]).map(U.fold);
-      var ok = acc.indexOf(U.fold(inp.value)) > -1;
-      inp.classList.add(ok ? 'good' : 'bad'); inp.readOnly = true; b.disabled = true;
-      mark(i, ok);
-    };
-    inp.onkeydown = function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); b.click(); } };
-  });
-  box.querySelectorAll('.wo-bank').forEach(function (bank) {
-    var i = +bank.id.slice(3), line = box.querySelector('#woL' + i);
-    bank.onclick = function (ev) {
-      var chip = ev.target.closest('.wo-chip'); if (!chip || answered[i] || chip.classList.contains('used')) return;
-      chip.classList.add('used');
-      var c = document.createElement('button'); c.className = 'wo-chip'; c.textContent = chip.textContent; c._src = chip;
-      line.appendChild(c);
-    };
-    line.onclick = function (ev) {
-      var c = ev.target.closest('.wo-chip'); if (!c || answered[i]) return;
-      c._src.classList.remove('used'); c.remove();
-    };
-  });
-  box.querySelectorAll('[data-wor]').forEach(function (b) {
-    b.onclick = function () { var i = +b.getAttribute('data-wor'); if (answered[i]) return; box.querySelector('#woL' + i).innerHTML = ''; box.querySelectorAll('#woB' + i + ' .wo-chip').forEach(function (c) { c.classList.remove('used'); }); };
-  });
-  box.querySelectorAll('[data-woc]').forEach(function (b) {
-    b.onclick = function () {
-      var i = +b.getAttribute('data-woc'), e = ex[i], line = box.querySelector('#woL' + i);
-      if (answered[i]) return;
-      var got = Array.prototype.map.call(line.children, function (c) { return c.textContent; }).join(' ');
-      if (!got) return;
-      var ok = U.fold(got) === U.fold(e.answer);
-      line.classList.add(ok ? 'good' : 'bad');
-      b.disabled = true;
-      mark(i, ok);
-    };
-  });
+  ex.forEach(function (e, i) { wireItem(i); });
+  step();
 };
 
 /* =============================================================== TỪ ĐIỂN */

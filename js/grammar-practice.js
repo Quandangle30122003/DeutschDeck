@@ -16,11 +16,14 @@ function strip(s) { return String(s || '').replace(/\*\*/g, '').replace(/`/g, ''
 function gq() { if (!S.gq || typeof S.gq !== 'object') S.gq = {}; return S.gq; }
 function gstat() { if (!S.gstat || typeof S.gstat !== 'object') S.gstat = {}; return S.gstat; }
 /* key: "idBài#số" cho câu viết tay; gid: bài ngữ pháp mà câu thuộc về */
-DD.gRecord = function (key, gid, ok) {
+/* given: câu trả lời người học đã chọn/gõ (chữ của phương án, hoặc '' nếu bấm "Không biết")
+   → lưu lại để trang bài học hiện lại đúng bài đã làm khi mở lại */
+DD.gRecord = function (key, gid, ok, given) {
   if (key && key.indexOf('#') > 0) {
     var r = gq()[key] || { ok: 0, no: 0 };
     if (ok) r.ok++; else r.no++;
     r.r = ok ? 1 : 0; r.t = Date.now();
+    if (given !== undefined) r.a = String(given).slice(0, 300);
     gq()[key] = r;
   }
   if (gid) {
@@ -34,6 +37,7 @@ DD.gRecord = function (key, gid, ok) {
   DD.save();
   if (DD.onProgress) DD.onProgress();
 };
+DD.gGet = function (key) { return gq()[key] || null; };
 /* mức thành thạo một bài: số câu viết tay mà lần gần nhất trả lời đúng */
 DD.gMastery = function (g) {
   var ex = g.exercises || [], done = 0, wrong = 0;
@@ -318,6 +322,8 @@ function prio(it) { var r = gq()[it.key]; return !r ? 1 : r.r ? 2 + Math.random(
    #/gpractice/wrong          → ôn câu sai                                    */
 V.gpractice = function (spec, params) {
   if (!spec) return setup();
+  var saved = loadSession();
+  if (saved && saved.spec === spec && !(params && params.new)) return resumeScreen(saved);
   var gids, title, items = null;
   if (spec === 'wrong') { items = U.shuffle(DD.gWrongItems()).slice(0, 30); gids = []; title = 'Ôn câu ngữ pháp hay sai'; }
   else if (/^level-/.test(spec)) { var lv = spec.slice(6); gids = DD.grammar.filter(function (g) { return g.level === lv; }).map(function (g) { return g.id; }); title = 'Ngữ pháp ' + lv; }
@@ -331,12 +337,25 @@ V.gpractice = function (spec, params) {
   run(items, { spec: spec, title: title, gids: gids });
 };
 
+/* màn hình "Tiếp tục lượt đang làm dở?" */
+function resumeScreen(x) {
+  var left = x.queue.length, back = x.gids && x.gids.length === 1 ? '#/grammar/' + enc(x.gids[0]) : '#/grammar';
+  UI.view.innerHTML = '<div class="page narrow">' + UI.crumb(back, 'Ngữ pháp') +
+    '<div class="card pad" style="margin-top:8px"><div class="row" style="gap:14px;align-items:flex-start"><span class="si">' + ic('repeat') + '</span><div class="grow">' +
+    '<h2 style="margin:0 0 4px">Bạn đang làm dở một lượt</h2><p class="muted" style="margin:0">' + esc(x.title || 'Luyện ngữ pháp') + ' · đã làm ' + x.done + '/' + x.total +
+    ' câu, đúng ' + x.right + ' · còn ' + left + ' câu' + (x.t ? ' · lần cuối ' + new Date(x.t).toLocaleString('vi-VN', { hour: '2-digit', minute: '2-digit', day: '2-digit', month: '2-digit' }) : '') + '</p></div></div>' +
+    '<div class="row" style="margin-top:18px"><button class="btn primary" id="gpResume">' + ic('right', 'sm') + 'Làm tiếp</button><button class="btn" id="gpNew">' + ic('sparkle', 'sm') + 'Bắt đầu lượt mới</button></div></div></div>';
+  $('#gpResume').onclick = function () { run(x.items, { spec: x.spec, title: x.title, gids: x.gids || [] }, x); };
+  $('#gpNew').onclick = function () { clearSession(); UI.route(); };
+}
+
 function setup() {
   var picked = {}; (S.settings.gPicked || []).forEach(function (x) { if (DD.grammarById[x]) picked[x] = 1; });
   var n = S.settings.gN || 15, auto = S.settings.gAuto !== false;
   var wrong = DD.gWrongItems().length;
   var h = '<div class="page narrow">' + UI.crumb('#/grammar', 'Ngữ pháp') + '<h1>Luyện ngữ pháp</h1>' +
     '<p class="sub">Trả lời từng câu, xem giải thích ngay. Câu sai sẽ được hỏi lại trong lượt và lưu vào mục <b>Ôn câu sai</b>. Ngoài câu viết sẵn, ứng dụng còn tự sinh câu từ bảng ngữ pháp và từ vựng của lộ trình nên mỗi lượt đều khác.</p>' +
+    (function () { var x = loadSession(); return x ? '<a class="card continue" href="#/gpractice/' + x.spec + '" style="margin-bottom:16px"><span class="si">' + ic('repeat') + '</span><span class="grow"><b>Làm tiếp lượt đang dở</b><span class="muted small">' + esc(x.title || '') + ' · đã làm ' + x.done + '/' + x.total + ' câu</span></span><span class="btn primary sm">Làm tiếp</span></a>' : ''; })() +
     (wrong ? '<a class="card continue" href="#/gpractice/wrong" style="margin-bottom:16px"><span class="si red">' + ic('repeat') + '</span><span class="grow"><b>Ôn ' + wrong + ' câu bạn từng làm sai</b><span class="muted small">Làm đúng lại thì câu sẽ rời khỏi danh sách này</span></span><span class="btn soft sm">Ôn ngay</span></a>' : '') +
     '<div class="card formcard"><div class="step"><span class="stepn">1</span>Chọn bài ngữ pháp</div><div id="gpick">';
   DD.levels.forEach(function (lv) {
@@ -381,13 +400,42 @@ function setup() {
   info();
 }
 
-function run(items, ctx) {
-  var total = items.length;
+/* ---- lượt luyện đang dở: lưu sau mỗi câu để tải lại trang / mở lại app vẫn làm tiếp được ---- */
+var SKEY = 'deutschdeck.gpsession';
+function loadSession() {
+  try {
+    var x = JSON.parse(localStorage.getItem(SKEY));
+    if (!x || !x.items || !x.queue || !x.queue.length) return null;
+    if (Date.now() - (x.t || 0) > 14 * 86400000) { clearSession(); return null; }
+    return x;
+  } catch (e) { return null; }
+}
+function clearSession() { try { localStorage.removeItem(SKEY); } catch (e) {} }
+DD.gSession = loadSession;
+DD.gClearSession = clearSession;
+
+function run(items, ctx, resume) {
+  items.forEach(function (it, i) { it._n = i; });
+  var total = resume ? resume.total : items.length;
   var s = DD.session = { exitHref: ctx.gids.length === 1 ? '#/grammar/' + enc(ctx.gids[0]) : '#/grammar', queue: items.slice(), done: 0, right: 0, firstRight: 0, seen: {}, wrongs: [], answered: false, perG: {} };
+  if (resume) {
+    s.queue = resume.queue.map(function (n) { return items[n]; }).filter(Boolean);
+    s.wrongs = (resume.wrongs || []).map(function (n) { return items[n]; }).filter(Boolean);
+    s.done = resume.done || 0; s.right = resume.right || 0; s.firstRight = resume.firstRight || 0; s.perG = resume.perG || {};
+  }
+  function saveSession() {
+    try {
+      localStorage.setItem(SKEY, JSON.stringify({ spec: ctx.spec, title: ctx.title, gids: ctx.gids, total: total, t: Date.now(),
+        items: items, queue: s.queue.map(function (it) { return it._n; }), wrongs: s.wrongs.map(function (it) { return it._n; }),
+        done: s.done, right: s.right, firstRight: s.firstRight, perG: s.perG }));
+    } catch (e) { /* bộ nhớ đầy: bỏ qua, kết quả từng câu vẫn được lưu riêng */ }
+  }
+  function wrongIdx(it) { for (var k = 0; k < s.wrongs.length; k++) if (s.wrongs[k]._n === it._n) return k; return -1; }
   var bar = '<div class="studybar"><div><a class="btn ghost sm" href="' + s.exitHref + '" title="Thoát (Esc)">' + ic('x', 'sm') + '<span>Thoát</span></a></div>' +
     '<div class="title"><span>' + ic('book') + 'Luyện ngữ pháp</span><small>' + esc(ctx.title) + '</small></div><div class="right" id="gright"></div></div>';
   function next() {
     if (!s.queue.length) return finish();
+    saveSession();
     var it = s.queue[0], qid = 'q' + s.done;
     s.answered = false;
     var g = DD.grammarById[it.gid];
@@ -414,7 +462,7 @@ function run(items, ctx) {
     UI.view.innerHTML = h;
     $('#gright').innerHTML = 'Đúng <b style="color:var(--text)">' + s.right + '</b> · còn ' + s.queue.length;
     if (it.type === 'choice' || it.type === 'tf') {
-      $$('#opts .opt').forEach(function (b) { b.onclick = function () { if (!s.answered) judge(+b.getAttribute('data-i') === it.answer, b); }; });
+      $$('#opts .opt').forEach(function (b) { b.onclick = function () { if (!s.answered) { var j = +b.getAttribute('data-i'); judge(j === it.answer, b, false, it.type === 'tf' ? ['Đúng', 'Sai'][j] : it.options[j]); } }; });
       s.onKey = function (e) {
         if (s.answered) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); advance(); } return; }
         var k = parseInt(e.key, 10); var bs = $$('#opts .opt'); if (k >= 1 && bs[k - 1]) bs[k - 1].click();
@@ -428,11 +476,11 @@ function run(items, ctx) {
         if (s.answered) { advance(); return; }
         var got = Array.prototype.map.call(line.children, function (c) { return c.textContent; }).join(' ');
         if (!got) return;
-        judge(U.fold(got) === U.fold(it.answer));
+        judge(U.fold(got) === U.fold(it.answer), null, false, got);
         line.classList.add(U.fold(got) === U.fold(it.answer) ? 'good' : 'bad');
       };
       $('#ok').onclick = submitO;
-      $('#idk').onclick = function () { if (!s.answered) judge(false); };
+      $('#idk').onclick = function () { if (!s.answered) judge(false, null, true, ''); };
       s.onKey = function (e) { if (e.key === 'Enter') { e.preventDefault(); submitO(); } };
     } else {
       var inp = $('#ans'); inp.focus(); UI.wireUmlauts(UI.view);
@@ -442,20 +490,20 @@ function run(items, ctx) {
         var acc = (it.accept || []).concat([it.answer]).map(U.fold);
         var ok = acc.indexOf(U.fold(inp.value)) > -1;
         inp.classList.add(ok ? 'good' : 'bad'); inp.readOnly = true; inp.blur();
-        judge(ok);
+        judge(ok, null, false, inp.value.trim());
       };
       $('#ok').onclick = submit;
-      $('#idk').onclick = function () { if (!s.answered) { inp.readOnly = true; inp.classList.add('bad'); judge(false, null, true); } };
+      $('#idk').onclick = function () { if (!s.answered) { inp.readOnly = true; inp.classList.add('bad'); judge(false, null, true, ''); } };
       inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } };
       s.onKey = function (e) { if (s.answered && e.key === 'Enter') { e.preventDefault(); advance(); } };
     }
-    function judge(ok, btn, skipped) {
+    function judge(ok, btn, skipped, given) {
       s.answered = true;
       var firstTime = !it._asked; it._asked = true;
-      DD.gRecord(it.key, it.gid, ok);
+      DD.gRecord(it.key, it.gid, ok, given);
       var pg = s.perG[it.gid] || (s.perG[it.gid] = { n: 0, ok: 0 }); pg.n++; if (ok) pg.ok++;
       if (ok) { s.right++; if (firstTime) s.firstRight++; }
-      else if (s.wrongs.indexOf(it) < 0) s.wrongs.push(it);
+      else if (wrongIdx(it) < 0) s.wrongs.push(it);
       if (it.type === 'choice' || it.type === 'tf') {
         $$('#opts .opt').forEach(function (b, i) { if (i === it.answer) b.classList.add('good'); b.disabled = true; });
         if (btn && !ok) btn.classList.add('bad');
@@ -468,7 +516,7 @@ function run(items, ctx) {
         (g ? '<a class="btn sm ghost" href="#/grammar/' + enc(g.id) + '" target="_self">' + ic('book', 'sm') + 'Xem lại bài</a>' : '') + '</div></div>';
       $('#cont').onclick = advance;
       var iw = $('#iwas');
-      if (iw) iw.onclick = function () { DD.gRecord(it.key, it.gid, true); s.right++; pg.ok++; var wi = s.wrongs.indexOf(it); if (wi > -1) s.wrongs.splice(wi, 1); s.retract = true; advance(); };
+      if (iw) iw.onclick = function () { DD.gRecord(it.key, it.gid, true, $('#ans') ? $('#ans').value.trim() : undefined); s.right++; pg.ok++; var wi = wrongIdx(it); if (wi > -1) s.wrongs.splice(wi, 1); s.retract = true; advance(); };
       s.lastOk = ok;
     }
     function advance() {
@@ -480,6 +528,7 @@ function run(items, ctx) {
     }
   }
   function finish() {
+    clearSession();
     var acc = Math.round(s.firstRight / total * 100);
     if (acc >= 90) UI.confetti();
     var per = Object.keys(s.perG).map(function (gid) {
@@ -499,7 +548,7 @@ function run(items, ctx) {
       }).join('');
     }
     UI.view.innerHTML = h + '</div></div>';
-    var r = $('#redo'); if (r) r.onclick = function () { run(U.shuffle(s.wrongs.map(function (it) { var c = Object.assign({}, it); delete c._requeued; delete c._asked; return c; })), ctx); };
+    var r = $('#redo'); if (r) r.onclick = function () { run(U.shuffle(s.wrongs.map(function (it) { var c = Object.assign({}, it); delete c._requeued; delete c._asked; delete c._n; return c; })), ctx); };
     $('#again').onclick = function () { UI.route(); };
     s.onKey = function (e) { if (e.key === 'Enter') UI.route(); };
   }

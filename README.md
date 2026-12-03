@@ -16,6 +16,9 @@ Tiến độ lưu trong `localStorage` của trình duyệt. Nhớ vào **Tiến
   (chia động từ, đại từ, mạo từ…) và từ vựng của lộ trình (giống danh từ, Akkusativ/Dativ, đại từ sở hữu,
   số nhiều, đuôi tính từ, Perfekt, Präteritum, động từ tách, so sánh, giới từ hai cách…).
   Mỗi bài có thanh *mức thành thạo*.
+- **Lưu bài đã làm:** mỗi câu bài tập ngữ pháp lưu lại câu trả lời lần gần nhất (`S.gq`), nên tải lại trang hay mở lại
+  file vẫn thấy đúng bài đã làm; có nút *Làm lại câu này*, *Làm lại câu sai*, *Làm lại tất cả*. Lượt *Luyện ngữ pháp*
+  đang dở được lưu sau mỗi câu (`localStorage['deutschdeck.gpsession']`) và hỏi *Làm tiếp* khi mở lại.
 - **9 chế độ học**: Học (trắc nghiệm → tự viết), Lật thẻ, Viết, Nghe – viết, Ghép thẻ, der/die/das,
   Động từ (Perfekt/Präteritum), Kiểm tra, Quiz.
 - **Ôn tập giãn cách**: 8 hộp, khoảng cách 0–1–2–4–8–16–32–64 ngày; dự báo số từ cần ôn 7 ngày tới.
