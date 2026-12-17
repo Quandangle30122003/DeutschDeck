@@ -214,7 +214,7 @@ function runPage(x) {
     }).join('') + '</div>' +
     '<details class="card exgridwrap" id="exGridWrap"><summary>' + ic('grid', 'sm') + 'Bảng câu hỏi <span class="muted small" id="exGridSum"></span></summary><div class="exgrid" id="exGrid">' +
     all.map(function (it) { return '<button data-go="' + it.n + '">' + it.n + '</button>'; }).join('') +
-    '</div><div class="exlegend"><span><i class="lg ans"></i>Đã làm</span><span><i class="lg"></i>Chưa làm</span><span><i class="lg flag"></i>Đánh dấu</span></div></details>' +
+    '</div><div class="exlegend"><span><i class="ans"></i>Đã làm</span><span><i></i>Chưa làm</span><span><i class="flag"></i>Đánh dấu</span></div></details>' +
     '<div id="exSec"></div></div>';
   UI.view.innerHTML = h;
 

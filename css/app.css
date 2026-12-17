@@ -629,9 +629,10 @@ select.input,.field>select{-webkit-appearance:none;appearance:none;padding-right
 .exgrid button.flag::after{content:"";position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:var(--warn);border:2px solid var(--surface)}
 .exlegend{display:flex;gap:16px;flex-wrap:wrap;padding:0 16px 14px;font-size:12.5px;color:var(--muted)}
 .exlegend span{display:inline-flex;align-items:center;gap:6px}
-.lg{width:13px;height:13px;border-radius:4px;border:1px solid var(--border-strong);background:var(--surface);display:inline-block}
-.lg.ans{background:var(--accent);border-color:var(--accent)}
-.lg.flag{background:var(--warn);border-color:var(--warn);border-radius:50%}
+/* chấm chú thích của bảng câu hỏi (đừng dùng tên .lg: trùng với nút lớn .btn.lg) */
+.exlegend i{width:13px;height:13px;border-radius:4px;border:1px solid var(--border-strong);background:var(--surface);display:inline-block}
+.exlegend i.ans{background:var(--accent);border-color:var(--accent)}
+.exlegend i.flag{background:var(--warn);border-color:var(--warn);border-radius:50%}
 .exsechead h2{margin:4px 0 2px;font-size:20px}
 .exsechead p{margin:0 0 14px}
 .exq{padding:16px 18px;margin-bottom:12px;transition:border-color .2s,box-shadow .2s}
