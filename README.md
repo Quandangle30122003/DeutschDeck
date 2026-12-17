@@ -19,8 +19,9 @@ Tiến độ lưu trong `localStorage` của trình duyệt. Nhớ vào **Tiến
 - **Lưu bài đã làm:** mỗi câu bài tập ngữ pháp lưu lại câu trả lời lần gần nhất (`S.gq`), nên tải lại trang hay mở lại
   file vẫn thấy đúng bài đã làm; có nút *Làm lại câu này*, *Làm lại câu sai*, *Làm lại tất cả*. Lượt *Luyện ngữ pháp*
   đang dở được lưu sau mỗi câu (`localStorage['deutschdeck.gpsession']`) và hỏi *Làm tiếp* khi mở lại.
-- **Bài kiểm tra cuối chặng** (`#/exam`): 6 đề (2 đề mỗi cấp A1, A2, B1), mỗi đề có phần từ vựng, ngữ pháp
-  và một bài đọc, 30–45 phút, có đồng hồ, bảng câu hỏi, đánh dấu câu, tự nộp khi hết giờ. Chấm điểm từng phần
+- **Bài kiểm tra cuối chặng** (`#/exam`): 6 đề (2 đề mỗi cấp A1, A2, B1), mỗi đề có phần từ vựng, ngữ pháp,
+  một bài đọc và **phần nghe** (3 đoạn: thông báo, tin nhắn thoại, hội thoại – đọc bằng giọng tiếng Đức của máy,
+  mỗi đoạn nghe tối đa 2 lần), 35–50 phút, có đồng hồ, bảng câu hỏi, đánh dấu câu, tự nộp khi hết giờ. Chấm điểm từng phần
   (đạt từ 60%), xem lại từng câu với đáp án + giải thích tiếng Việt, gợi ý bài ngữ pháp cần ôn, lưu lịch sử điểm.
 - **9 chế độ học**: Học (trắc nghiệm → tự viết), Lật thẻ, Viết, Nghe – viết, Ghép thẻ, der/die/das,
   Động từ (Perfekt/Präteritum), Kiểm tra, Quiz.
@@ -83,7 +84,13 @@ DD.addExam({
     { id: 'wort', title: 'Từ vựng', note: '…', items: [ /* câu hỏi */ ] },
     { id: 'gram', title: 'Ngữ pháp', note: '…', items: [ /* câu hỏi, mỗi câu có ref */ ] },
     { id: 'lesen', title: 'Đọc hiểu', note: '…',
-      text: { kind: 'E-Mail', title: 'Betreff: …', p: ['Đoạn 1', 'Đoạn 2'] }, items: [ /* câu hỏi */ ] }
+      text: { kind: 'E-Mail', title: 'Betreff: …', p: ['Đoạn 1', 'Đoạn 2'] }, items: [ /* câu hỏi */ ] },
+    { id: 'hoeren', title: 'Nghe hiểu', note: '…',
+      clips: [
+        { kind: 'Durchsage', title: 'Thông báo ở nhà ga', lines: [{ v: 'f', t: 'Achtung, …' }] },
+        { kind: 'Gespräch', title: '…', lines: [{ s: 'Lisa', v: 'f', t: '…' }, { s: 'Jan', v: 'm', t: '…' }] }
+      ],
+      items: [ /* câu hỏi, mỗi câu có c: số thứ tự đoạn nghe (0, 1 …) */ ] }
   ]
 });
 ```
@@ -96,6 +103,11 @@ Ba loại câu hỏi:
 | `fill` | điền **một** từ | `q`, `a`, `alt` (cách viết khác chấp nhận được), `x`, `ref` |
 | `tf` | Richtig / Falsch | `q`, `a: true` (Richtig) hoặc `false` (Falsch), `x` (nên trích nguyên văn câu trong bài đọc bằng „…“) |
 
+- **Phần nghe** dùng giọng đọc có sẵn của thiết bị (SpeechSynthesis): `v: 'f'` / `'m'` chọn giọng nữ/nam nếu máy có
+  hai giọng tiếng Đức, nếu chỉ có một giọng thì đổi cao độ. Đọc từng câu, chậm hơn ở A1 (0,85) → B1 (0,98).
+  Nên viết số trước dấu chấm bằng chữ (*Gleis vier.*, không viết *Gleis 4.*) để máy không đọc thành số thứ tự.
+  Lời thoại chỉ hiện khi xem lại sau khi nộp bài; nếu máy không có giọng tiếng Đức, người học có thể bấm
+  *Hiện lời thoại* (kết quả sẽ ghi chú).
 - App tự xáo thứ tự phương án mỗi lần làm. Điền từ không phân biệt hoa/thường và chấp nhận ae/oe/ue/ss thay cho
   ä/ö/ü/ß (nhưng *fahrt* ≠ *fährt*).
 - Bài đang làm dở lưu ở `localStorage['deutschdeck.exam']`; kết quả lưu ở `S.exams` (nằm trong file sao lưu).

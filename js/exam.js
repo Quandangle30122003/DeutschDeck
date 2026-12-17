@@ -8,6 +8,8 @@
    - Bài đang làm dở lưu trong localStorage['deutschdeck.exam'] sau mỗi
      thao tác → tải lại trang / mở lại app vẫn làm tiếp được.
    - Đồng hồ chỉ chạy khi trang làm bài đang mở và đang hiển thị.
+   - Phần nghe đọc bằng giọng tiếng Đức của máy (SpeechSynthesis), mỗi đoạn
+     tối đa 2 lần (số lần đã nghe lưu trong bài làm dở).
    - Kết quả lưu trong S.exams[id]: điểm cao nhất, các lần làm, bài làm
      gần nhất (để xem lại).
    ========================================================================= */
@@ -34,6 +36,7 @@ function prep(x) {
   return x;
 }
 function getExam(id) { return prep(DD.examById[id]); }
+function hasListening(x) { return x.sections.some(function (s) { return !!s.clips; }); }
 function items(x) { var a = []; x.sections.forEach(function (s) { a = a.concat(s.items); }); return a; }
 function lvColor(lv) { var i = DD.levelInfo && DD.levelInfo[lv]; return i ? i.color : 'var(--accent)'; }
 DD.examList = function () { return DD.exams.map(prep); };
@@ -54,6 +57,62 @@ function isRight(it, v) {
 }
 DD.examIsRight = isRight; DD.examNorm = norm;
 
+/* ----------------------------------------------------- phần NGHE (TTS) */
+var RATE = { A1: 0.85, A2: 0.92, B1: 0.98 };
+var audio = { token: 0, key: null };
+function deVoices() { return DD.tts.ok ? DD.tts.voices() : []; }
+DD.examVoices = deVoices;
+function pickVoices() {
+  var vs = deVoices(); if (!vs.length) return { f: null, m: null };
+  var de = vs.filter(function (v) { return /de-DE/i.test(v.lang); }); if (!de.length) de = vs;
+  var FEM = /anna|petra|katja|hedda|marlene|vicki|helena|leonie|amala|seraphina|elke|katharina|female|weiblich/i;
+  var MAL = /markus|stefan|conrad|hans|yannick|killian|florian|jonas|daniel|viktor|ralf|bernd|male|männlich/i;
+  var f = de.filter(function (v) { return FEM.test(v.name); })[0] || de[0];
+  var m = de.filter(function (v) { return MAL.test(v.name) && v !== f; })[0] || de.filter(function (v) { return v !== f; })[0] || null;
+  return { f: f, m: m };
+}
+function sentences(t) { return (String(t).match(/[^.!?]+[.!?]*/g) || [t]).map(function (x) { return x.trim(); }).filter(Boolean); }
+function stopAudio() { audio.token++; audio.key = null; if (DD.tts.ok) { try { speechSynthesis.cancel(); } catch (e) {} } }
+/* đọc một đoạn: onStep(i, n) trước mỗi câu, onEnd(ok, lỗi) khi xong */
+function playClip(key, clip, rate, onStep, onEnd) {
+  stopAudio();
+  if (!DD.tts.ok) { if (onEnd) onEnd(false, 'unsupported'); return; }
+  var tok = audio.token, vs = pickVoices(), q = [];
+  clip.lines.forEach(function (ln) { sentences(ln.t).forEach(function (t) { q.push({ t: t, v: ln.v || 'f' }); }); });
+  var i = 0, prev = null, oneVoice = !vs.m || vs.m === vs.f;
+  audio.key = key;
+  function next() {
+    if (tok !== audio.token) return;
+    if (i >= q.length) { audio.key = null; if (onStep) onStep(q.length, q.length); if (onEnd) onEnd(true); return; }
+    var it = q[i++];
+    if (onStep) onStep(i - 1, q.length);
+    var u = new SpeechSynthesisUtterance(it.t);
+    u.lang = 'de-DE'; u.rate = rate;
+    var v = it.v === 'm' ? (vs.m || vs.f) : (vs.f || vs.m);
+    if (v) u.voice = v;
+    if (oneVoice) u.pitch = it.v === 'm' ? 0.78 : 1.12;      // chỉ có một giọng: đổi cao độ để phân biệt người nói
+    u.onend = function () { if (tok === audio.token) setTimeout(next, q[i] && q[i].v !== it.v ? 550 : 220); };
+    u.onerror = function (e) {
+      if (tok !== audio.token || e.error === 'interrupted' || e.error === 'canceled') return;
+      audio.key = null; if (onEnd) onEnd(false, e.error);
+    };
+    prev = it;
+    try { speechSynthesis.speak(u); } catch (e) { audio.key = null; if (onEnd) onEnd(false, 'error'); }
+  }
+  next();
+}
+function transcriptHTML(clip) {
+  return '<div class="extrans">' + clip.lines.map(function (ln) {
+    return '<p>' + (ln.s ? '<b>' + esc(ln.s) + ':</b> ' : '') + esc(ln.t) + '</p>';
+  }).join('') + '</div>';
+}
+function noVoiceHTML() {
+  return '<div class="notice exvoice hide" id="exNoVoice">' + ic('volume') + '<div class="grow"><b>Máy chưa có giọng đọc tiếng Đức</b>' +
+    '<small>Phần nghe dùng giọng đọc có sẵn của thiết bị. Hãy cài giọng tiếng Đức (Android: Cài đặt → Chuyển văn bản thành giọng nói → Google → cài tiếng Đức; ' +
+    'iPhone: Cài đặt → Trợ năng → Nội dung được đọc → Giọng nói → Tiếng Đức; Windows: Cài đặt → Thời gian và ngôn ngữ → Giọng nói), rồi mở lại trang. ' +
+    'Nếu vẫn không nghe được, bạn có thể bấm „Hiện lời thoại“ ở từng đoạn để đọc thay.</small></div></div>';
+}
+
 /* ------------------------------------------------- bài làm dở (session) */
 function sessions() {
   try { var x = JSON.parse(localStorage.getItem(SKEY)); return x && typeof x === 'object' ? x : {}; } catch (e) { return {}; }
@@ -70,7 +129,7 @@ function dropSession(id) {
 function newSession(x) {
   var opt = {};
   items(x).forEach(function (it) { if (it.t === 'mc') opt[it.n] = U.shuffle([it.a].concat(it.o)); });
-  var s = { id: x.id, v: 1, t0: Date.now(), used: 0, ans: {}, flag: {}, opt: opt, sec: 0 };
+  var s = { id: x.id, v: 1, t0: Date.now(), used: 0, ans: {}, flag: {}, opt: opt, sec: 0, plays: {}, tx: {} };
   putSession(s);
   return s;
 }
@@ -91,7 +150,7 @@ function grade(x, sess) {
   });
   var score = secs.reduce(function (a, s) { return a + s.score; }, 0);
   return { t: Date.now(), used: Math.min(sess.used || 0, x.minutes * 60000), score: score, total: x.total,
-    pct: Math.round(score / x.total * 100), secs: secs, ans: sess.ans, opt: sess.opt, flag: sess.flag || {} };
+    pct: Math.round(score / x.total * 100), secs: secs, ans: sess.ans, opt: sess.opt, flag: sess.flag || {}, tx: sess.tx || {} };
 }
 function submit(x, sess, auto) {
   var res = grade(x, sess), rec = record(), r = rec[x.id] || { best: 0, attempts: [] };
@@ -109,7 +168,7 @@ DD.examRecord = function (id) { return (S.exams || {})[id] || null; };
 /* =========================================================== DANH SÁCH */
 function listPage() {
   var h = '<div class="page">' +
-    '<h1>Bài kiểm tra cuối chặng</h1><p class="sub">Mỗi đề gồm phần <b>từ vựng</b>, <b>ngữ pháp</b> và <b>một bài đọc</b>, làm trong 30–45 phút. ' +
+    '<h1>Bài kiểm tra cuối chặng</h1><p class="sub">Mỗi đề gồm phần <b>từ vựng</b>, <b>ngữ pháp</b>, <b>một bài đọc</b> và <b>phần nghe</b>, làm trong 35–50 phút. ' +
     'Đạt từ ' + PASS + '% trở lên. Sau khi nộp bài bạn xem lại từng câu với đáp án và lời giải thích.</p>';
   LEVELS.forEach(function (lv) {
     var list = DD.examList().filter(function (x) { return x.level === lv; });
@@ -146,7 +205,7 @@ function introPage(x) {
     '<div class="card pad"><div class="extable">' +
     x.sections.map(function (s, i) {
       return '<div class="exrow"><span class="exnum">' + (i + 1) + '</span><div class="grow"><b>' + esc(s.title) + '</b><small class="muted">' + esc(s.note || '') +
-        (s.text ? ' · ' + esc(s.text.kind) : '') + '</small></div><span class="tag">' + s.items.length + ' câu</span></div>';
+        (s.text ? ' · ' + esc(s.text.kind) : '') + (s.clips ? ' · ' + s.clips.length + ' đoạn nghe, cần loa hoặc tai nghe' : '') + '</small></div><span class="tag">' + s.items.length + ' câu</span></div>';
     }).join('') +
     '<div class="exrow total"><span class="exnum">' + ic('clock', 'sm') + '</span><div class="grow"><b>Thời gian: ' + x.minutes + ' phút</b><small class="muted">Tổng ' + x.total + ' câu · đạt từ ' + PASS + '% (' + Math.ceil(x.total * PASS / 100) + ' câu đúng)</small></div></div>' +
     '</div></div>' +
@@ -155,7 +214,9 @@ function introPage(x) {
     '<li>Bấm ' + ic('star', 'sm') + ' để <b>đánh dấu</b> câu muốn xem lại.</li>' +
     '<li>Phần điền từ: nếu không gõ được ä, ö, ü, ß thì viết <b>ae, oe, ue, ss</b> (ví dụ: geoeffnet).</li>' +
     '<li>Bài làm được lưu liên tục. Đồng hồ chỉ chạy khi bạn ở trang làm bài; rời trang thì tạm dừng, quay lại làm tiếp được.</li>' +
-    '<li>Hết giờ, bài sẽ được nộp tự động.</li></ul></div>' +
+    '<li>Hết giờ, bài sẽ được nộp tự động.</li>' +
+    (hasListening(x) ? '<li><b>Phần nghe:</b> mỗi đoạn được nghe <b>tối đa 2 lần</b>, đọc bằng giọng tiếng Đức có sẵn trên máy. Lời thoại chỉ hiện khi xem lại sau khi nộp bài.</li>' : '') +
+    '</ul>' + (hasListening(x) ? '<div class="row exsound"><button class="btn sm" id="exTestSound">' + ic('volume', 'sm') + 'Thử loa</button><span class="muted small" id="exVoiceInfo"></span></div>' : '') + '</div>' + (hasListening(x) ? noVoiceHTML() : '') +
     '<div class="row" style="margin-top:20px;gap:10px">' +
     (sess ? '<a class="btn primary" href="#/exam/' + enc(x.id) + '/run">' + ic('right', 'sm') + 'Làm tiếp (còn ' + clock(leftMs(x, sess)) + ')</a><button class="btn ghost" id="exRestart">' + ic('repeat', 'sm') + 'Làm lại từ đầu</button>'
       : '<button class="btn primary" id="exStart">' + ic('test', 'sm') + 'Bắt đầu làm bài</button>') +
@@ -163,6 +224,18 @@ function introPage(x) {
     '</div></div>';
   UI.view.innerHTML = h;
   var st = $('#exStart'); if (st) st.onclick = function () { newSession(x); location.hash = '#/exam/' + enc(x.id) + '/run'; };
+  var ts = $('#exTestSound');
+  if (ts) {
+    var info = function () {
+      var vs = deVoices(), el = $('#exVoiceInfo'), nv = $('#exNoVoice'); if (!el) return;
+      el.textContent = !DD.tts.ok ? 'Trình duyệt này không hỗ trợ đọc văn bản.' : vs.length ? 'Giọng đọc: ' + pickVoices().f.name + (pickVoices().m ? ' + ' + pickVoices().m.name : '') : 'Đang tìm giọng đọc tiếng Đức…';
+      if (nv) nv.classList.toggle('hide', DD.tts.ok && vs.length > 0);
+    };
+    info(); setTimeout(info, 1200);
+    if (DD.tts.ok) { try { speechSynthesis.addEventListener('voiceschanged', info); } catch (e) {} }
+    ts.onclick = function () { playClip('test', { lines: [{ v: 'f', t: 'Hallo! Können Sie mich gut hören?' }, { v: 'm', t: 'Ja, ich höre Sie sehr gut.' }] }, RATE[x.level] || 0.9); };
+    DD.session = { cleanup: function () { stopAudio(); if (DD.tts.ok) { try { speechSynthesis.removeEventListener('voiceschanged', info); } catch (e) {} } } };
+  }
   var rs = $('#exRestart');
   if (rs) rs.onclick = function () {
     UI.confirm('Làm lại từ đầu?', 'Bài đang làm dở sẽ bị xóa và đồng hồ bắt đầu lại.', 'Làm lại', function () {
@@ -237,7 +310,59 @@ function runPage(x) {
     $('#exGridSum').textContent = '· ' + done + '/' + x.total + ' đã làm' + (fl ? ' · ' + fl + ' đánh dấu' : '');
   }
 
+  if (!sess.plays) sess.plays = {};
+  if (!sess.tx) sess.tx = {};
+  function clipHTML(si, ci, clip) {
+    var k = si + '-' + ci, max = clip.plays || 2, left = Math.max(0, max - (sess.plays[k] || 0));
+    return '<div class="card exclip" id="clip' + k + '"><div class="exclip-h"><span class="exclip-ic">' + ic('ear') + '</span><div class="grow"><b>Đoạn ' + (ci + 1) + ' · ' + esc(clip.kind) + '</b><small class="muted">' + esc(clip.title || '') + '</small></div>' +
+      '<button class="btn primary sm explay" data-play="' + k + '"' + (left ? '' : ' disabled') + '>' + ic('volume', 'sm') + '<span>' + (left ? (left < max ? 'Nghe lại' : 'Nghe') : 'Hết lượt nghe') + '</span></button></div>' +
+      '<div class="exclip-bar"><i></i></div><div class="exclip-foot"><span class="muted small" data-left="' + k + '">' + (left ? 'Còn ' + left + '/' + max + ' lượt nghe' : 'Đã nghe ' + max + '/' + max + ' lượt') + '</span>' +
+      (sess.tx[k] ? '' : '<button class="exlink" data-tx="' + k + '">Không nghe được? Hiện lời thoại</button>') + '</div>' +
+      (sess.tx[k] ? '<div class="extxnote">' + ic('info', 'sm') + 'Bạn đã mở lời thoại của đoạn này.</div>' + transcriptHTML(clip) : '') + '</div>';
+  }
+  function wireClips(box) {
+    var sec = x.sections[sess.sec];
+    box.querySelectorAll('[data-play]').forEach(function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-play'), ci = +k.split('-')[1], clip = sec.clips[ci], max = clip.plays || 2;
+        if (audio.key === k) { stopAudio(); resetPlayBtn(k); return; }
+        if ((sess.plays[k] || 0) >= max) return;
+        sess.plays[k] = (sess.plays[k] || 0) + 1; putSession(sess);
+        box.querySelectorAll('.explay.playing').forEach(function (o) { resetPlayBtn(o.getAttribute('data-play')); });
+        b.classList.add('playing'); b.querySelector('span').textContent = 'Dừng';
+        var left = max - sess.plays[k], lab = box.querySelector('[data-left="' + k + '"]');
+        if (lab) lab.textContent = 'Đang phát · còn ' + left + '/' + max + ' lượt nghe';
+        var bar = document.querySelector('#clip' + k + ' .exclip-bar i');
+        playClip(k, clip, RATE[x.level] || 0.9, function (j, n) { if (bar) bar.style.width = Math.round(j / n * 100) + '%'; }, function (ok, err) {
+          resetPlayBtn(k);
+          if (!ok) { var nv = document.getElementById('exNoVoice'); if (nv) nv.classList.remove('hide'); UI.toast('Không phát được âm thanh (' + (err || 'lỗi') + ').'); }
+        });
+      };
+    });
+    box.querySelectorAll('[data-tx]').forEach(function (b) {
+      b.onclick = function () {
+        var k = b.getAttribute('data-tx');
+        UI.confirm('Hiện lời thoại?', 'Chỉ nên dùng khi máy không phát được âm thanh. Kết quả sẽ ghi chú là bạn đã xem lời thoại của đoạn này.', 'Hiện lời thoại', function () {
+          sess.tx[k] = 1; putSession(sess);
+          var old = document.getElementById('clip' + k), tmp = document.createElement('div');
+          tmp.innerHTML = clipHTML(+k.split('-')[0], +k.split('-')[1], sec.clips[+k.split('-')[1]]);
+          old.parentNode.replaceChild(tmp.firstChild, old); wireClips(box);
+        });
+      };
+    });
+    var check = function () { var nv = document.getElementById('exNoVoice'); if (nv && (!DD.tts.ok || !deVoices().length)) nv.classList.remove('hide'); };
+    if (!DD.tts.ok) check(); else setTimeout(check, 1500);
+  }
+  function resetPlayBtn(k) {
+    var b = document.querySelector('[data-play="' + k + '"]'); if (!b) return;
+    var ci = +k.split('-')[1], clip = x.sections[+k.split('-')[0]].clips[ci], max = clip.plays || 2, left = Math.max(0, max - (sess.plays[k] || 0));
+    b.classList.remove('playing'); b.disabled = !left; b.querySelector('span').textContent = left ? 'Nghe lại' : 'Hết lượt nghe';
+    var lab = document.querySelector('[data-left="' + k + '"]'); if (lab) lab.textContent = left ? 'Còn ' + left + '/' + max + ' lượt nghe' : 'Đã nghe ' + max + '/' + max + ' lượt';
+    if (audio.key === k) stopAudio();
+  }
+
   function showSection(i, scrollTo) {
+    stopAudio();
     sess.sec = i; saveSoon();
     var sec = x.sections[i];
     $$('#exTabs [data-sec]').forEach(function (b) { b.classList.toggle('on', +b.getAttribute('data-sec') === i); });
@@ -245,6 +370,10 @@ function runPage(x) {
     var body = '<div class="exsechead"><h2>' + (i + 1) + '. ' + esc(sec.title) + '</h2><p class="muted">' + esc(sec.note || '') + '</p></div>';
     if (sec.text) {
       body += '<div class="exread"><div class="exreadtext"><button class="btn sm ghost extoggle" id="exTxtBtn">' + ic('book', 'sm') + '<span>Thu gọn bài đọc</span></button>' + textHTML(sec.text) + '</div><div class="exreadqs">' + qs + '</div></div>';
+    } else if (sec.clips) {
+      body += noVoiceHTML() + sec.clips.map(function (clip, ci) {
+        return '<div class="exclipgrp">' + clipHTML(i, ci, clip) + sec.items.filter(function (it) { return it.c === ci; }).map(function (it) { return itemHTML(x, sess, it); }).join('') + '</div>';
+      }).join('');
     } else body += qs;
     body += '<div class="row exfoot">' +
       (i > 0 ? '<button class="btn ghost" data-sec-go="' + (i - 1) + '">' + ic('left', 'sm') + esc(x.sections[i - 1].title) + '</button>' : '<span></span>') +
@@ -253,6 +382,7 @@ function runPage(x) {
     var box = $('#exSec'); box.innerHTML = body;
     UI.wireUmlauts(box);
     wireSection(box);
+    if (sec.clips) wireClips(box);
     refreshCounts();
     if (scrollTo) {
       var q = document.getElementById('q' + scrollTo);
@@ -343,9 +473,9 @@ function runPage(x) {
   }
   function finish(auto) {
     if (done) return; done = true;
-    tick(); stop(); submit(x, sess, auto);
+    stopAudio(); tick(); stop(); submit(x, sess, auto);
   }
-  DD.session = { cleanup: function () { if (!done) { tick(); stop(); putSession(sess); } }, exam: x.id };
+  DD.session = { cleanup: function () { stopAudio(); if (!done) { tick(); stop(); putSession(sess); } }, exam: x.id };
 
   function askSubmit() {
     var miss = all.filter(function (it) { return !answered(it.n); }).length;
@@ -438,17 +568,38 @@ function resultPage(x) {
   x.sections.forEach(function (sec, i) {
     var sres = res.secs[i];
     h += '<div class="exrvsec"><h3 class="exh3">' + (i + 1) + '. ' + esc(sec.title) + ' <span class="muted small">' + sres.score + '/' + sres.total + '</span></h3>' +
-      (sec.text ? '<details class="exrvtext"><summary>' + ic('book', 'sm') + 'Xem lại bài đọc</summary>' + textHTML(sec.text) + '</details>' : '') +
-      sec.items.map(function (it) { return reviewItem(it, res); }).join('') + '</div>';
+      (sec.text ? '<details class="exrvtext"><summary>' + ic('book', 'sm') + 'Xem lại bài đọc</summary>' + textHTML(sec.text) + '</details>' : '');
+    if (sec.clips) {
+      sec.clips.forEach(function (clip, ci) {
+        var k = i + '-' + ci;
+        h += '<div class="exrvclip"><div class="card exclip"><div class="exclip-h"><span class="exclip-ic">' + ic('ear') + '</span><div class="grow"><b>Đoạn ' + (ci + 1) + ' · ' + esc(clip.kind) + '</b><small class="muted">' + esc(clip.title || '') +
+          (res.tx && res.tx[k] ? ' · <span class="badc">đã xem lời thoại khi làm bài</span>' : '') + '</small></div>' +
+          '<button class="btn sm explay" data-rvplay="' + k + '">' + ic('volume', 'sm') + '<span>Nghe lại</span></button></div>' +
+          '<details class="exrvtext" open><summary>' + ic('book', 'sm') + 'Lời thoại</summary>' + transcriptHTML(clip) + '</details></div>' +
+          sec.items.filter(function (it) { return it.c === ci; }).map(function (it) { return reviewItem(it, res); }).join('') + '</div>';
+      });
+    } else h += sec.items.map(function (it) { return reviewItem(it, res); }).join('');
+    h += '</div>';
   });
   h += '</div>';
   UI.view.innerHTML = h;
   if (pass && Date.now() - res.t < 8000) UI.confetti();
+  DD.session = { cleanup: stopAudio };
+  $$('[data-rvplay]').forEach(function (b) {
+    b.onclick = function () {
+      var k = b.getAttribute('data-rvplay'), si = +k.split('-')[0], ci = +k.split('-')[1];
+      if (audio.key === k) { stopAudio(); b.querySelector('span').textContent = 'Nghe lại'; return; }
+      $$('[data-rvplay] span').forEach(function (sp) { sp.textContent = 'Nghe lại'; });
+      b.querySelector('span').textContent = 'Dừng';
+      playClip(k, x.sections[si].clips[ci], RATE[x.level] || 0.9, null, function () { b.querySelector('span').textContent = 'Nghe lại'; });
+    };
+  });
   $$('#rvFilter [data-f]').forEach(function (b) {
     b.onclick = function () {
       var bad = b.getAttribute('data-f') === 'bad';
       $$('#rvFilter button').forEach(function (o) { o.classList.toggle('on', o === b); });
       $$('.exq.rv').forEach(function (c) { c.classList.toggle('hide', bad && c.getAttribute('data-ok') === '1'); });
+      $$('.exrvclip').forEach(function (s) { s.classList.toggle('hide', bad && !s.querySelector('.exq.rv[data-ok="0"]')); });
       $$('.exrvsec').forEach(function (s) { s.classList.toggle('hide', bad && !s.querySelector('.exq.rv[data-ok="0"]')); });
     };
   });

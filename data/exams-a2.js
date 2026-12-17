@@ -1,10 +1,10 @@
 /* =========================================================================
    DeutschDeck – Bài kiểm tra cuối chặng A2 (2 đề)
-   Cấu trúc câu hỏi: xem data/exams-a1.js
+   Cấu trúc câu hỏi và phần nghe: xem data/exams-a1.js
    ========================================================================= */
 
 DD.addExam({
-  id: 'a2-1', level: 'A2', no: 1, minutes: 40,
+  id: 'a2-1', level: 'A2', no: 1, minutes: 45,
   title: 'Kiểm tra cuối chặng A2 · Đề 1',
   desc: 'Công việc, sức khỏe, nhà ở, lễ hội, du lịch · bài đọc: trải nghiệm năm đầu ở Đức',
   sections: [
@@ -123,12 +123,54 @@ DD.addExam({
         { t: 'tf', q: 'Linh möchte nach ihrer Prüfung in Freiburg bleiben.', a: true,
           x: 'Richtig: „Nächstes Jahr möchte ich meine Prüfung machen und dann in Freiburg bleiben.“' }
       ]
+    },
+    {
+      id: 'hoeren', title: 'Nghe hiểu', note: 'Bấm Nghe để nghe từng đoạn (tối đa 2 lần), rồi trả lời câu hỏi.',
+      clips: [
+        { kind: 'Radio', title: 'Dự báo thời tiết',
+          lines: [
+            { v: 'f', t: 'Und nun das Wetter für morgen, Samstag. Am Vormittag ist es im Norden noch bewölkt, aber trocken. Ab Mittag scheint dann überall die Sonne. Die Temperaturen steigen auf 24 bis 27 Grad. Am Sonntag wird es kühler, und am Nachmittag gibt es Gewitter.' }
+          ] },
+        { kind: 'Telefonnachricht', title: 'Tin nhắn của chủ nhà',
+          lines: [
+            { v: 'f', t: 'Hallo Herr Nguyen, hier spricht Frau Krüger, Ihre Vermieterin. Am Mittwoch kommt der Handwerker und repariert die Heizung in Ihrer Wohnung. Er kommt zwischen acht und zehn Uhr. Wenn Sie nicht zu Hause sind, kann ich ihm die Tür aufmachen. Ich habe ja einen Schlüssel. Rufen Sie mich bitte bis Dienstagabend an. Danke und einen schönen Tag noch!' }
+          ] },
+        { kind: 'Gespräch', title: 'Hai đồng nghiệp nói về kỳ nghỉ',
+          lines: [
+            { s: 'Paul', v: 'm', t: 'Na, Mia, wie war dein Urlaub in Portugal?' },
+            { s: 'Mia', v: 'f', t: 'Wunderschön! Wir waren zehn Tage in Lissabon und dann noch drei Tage am Meer.' },
+            { s: 'Paul', v: 'm', t: 'Und das Wetter?' },
+            { s: 'Mia', v: 'f', t: 'Super, nur am letzten Tag hat es geregnet. Aber das Hotel am Meer war leider ziemlich laut, weil direkt daneben eine Disko war.' },
+            { s: 'Paul', v: 'm', t: 'Oh nein! Konntest du schlafen?' },
+            { s: 'Mia', v: 'f', t: 'Nicht so gut. Ich habe mich an der Rezeption beschwert, und dann haben wir ein anderes Zimmer bekommen.' },
+            { s: 'Paul', v: 'm', t: 'Und wohin fährst du nächstes Jahr?' },
+            { s: 'Mia', v: 'f', t: 'Vielleicht nach Norwegen. Ich möchte mal in den Bergen wandern, nicht nur am Strand liegen.' }
+          ] }
+      ],
+      items: [
+        { t: 'mc', c: 0, q: 'Wie ist das Wetter morgen Nachmittag?', a: 'Sonnig.', o: ['Es regnet.', 'Es gibt Gewitter.', 'Es schneit.'],
+          x: '„Ab Mittag scheint dann überall die Sonne.“ Gewitter là vào chiều Chủ nhật.' },
+        { t: 'tf', c: 0, q: 'Am Sonntag wird es wärmer.', a: false,
+          x: 'Falsch: „Am Sonntag wird es kühler …“' },
+        { t: 'mc', c: 1, q: 'Was wird am Mittwoch repariert?', a: 'Die Heizung.', o: ['Die Tür.', 'Das Fenster.', 'Die Waschmaschine.'],
+          x: '„… repariert die Heizung in Ihrer Wohnung.“' },
+        { t: 'mc', c: 1, q: 'Was bietet Frau Krüger an?', a: 'Sie kann dem Handwerker die Tür aufmachen.',
+          o: ['Sie bezahlt die Reparatur.', 'Sie repariert die Heizung selbst.', 'Sie bringt Herrn Nguyen einen neuen Schlüssel.'],
+          x: '„Wenn Sie nicht zu Hause sind, kann ich ihm die Tür aufmachen.“' },
+        { t: 'mc', c: 2, q: 'Wie lange war Mia insgesamt in Portugal?', a: '13 Tage.', o: ['10 Tage.', '3 Tage.', '2 Wochen.'],
+          x: '„Wir waren zehn Tage in Lissabon und dann noch drei Tage am Meer.“ → 10 + 3 = 13 ngày.' },
+        { t: 'tf', c: 2, q: 'Im Hotel am Meer war es sehr ruhig.', a: false,
+          x: 'Falsch: „… das Hotel am Meer war leider ziemlich laut …“' },
+        { t: 'mc', c: 2, q: 'Was hat Mia gemacht?', a: 'Sie hat sich an der Rezeption beschwert.',
+          o: ['Sie ist in ein anderes Hotel gezogen.', 'Sie ist früher nach Hause geflogen.', 'Sie hat in der Disko gefeiert.'],
+          x: '„Ich habe mich an der Rezeption beschwert, und dann haben wir ein anderes Zimmer bekommen.“ (đổi phòng, không đổi khách sạn)' }
+      ]
     }
   ]
 });
 
 DD.addExam({
-  id: 'a2-2', level: 'A2', no: 2, minutes: 40,
+  id: 'a2-2', level: 'A2', no: 2, minutes: 45,
   title: 'Kiểm tra cuối chặng A2 · Đề 2',
   desc: 'Mua sắm, nhà hàng, môi trường, giải trí, lễ hội · bài đọc: một bài báo',
   sections: [
@@ -244,6 +286,44 @@ DD.addExam({
           x: '„Ungefähr sechzig Prozent der Geräte funktionieren nach dem Besuch wieder.“' },
         { t: 'tf', q: 'Wer eine Waschmaschine reparieren lassen möchte, sollte vorher anrufen.', a: true,
           x: 'Richtig: „Wer aber ein großes Gerät wie eine Waschmaschine reparieren lassen möchte, sollte vorher anrufen.“' }
+      ]
+    },
+    {
+      id: 'hoeren', title: 'Nghe hiểu', note: 'Bấm Nghe để nghe từng đoạn (tối đa 2 lần), rồi trả lời câu hỏi.',
+      clips: [
+        { kind: 'Durchsage', title: 'Thông báo ở sân bay',
+          lines: [
+            { v: 'f', t: 'Achtung, eine Information für alle Passagiere des Fluges nach Wien. Ihr Flug startet heute nicht von Gate B zwölf, sondern von Gate C sieben. Das Boarding beginnt in zwanzig Minuten. Bitte gehen Sie jetzt zum Gate.' }
+          ] },
+        { kind: 'Radio', title: 'Quảng cáo khóa học',
+          lines: [
+            { v: 'm', t: 'Sie möchten im neuen Jahr endlich gesünder leben? Dann kommen Sie zur Volkshochschule Mainz! Ab dem fünfzehnten Januar bieten wir neue Kurse an: Yoga für Anfänger, gesund kochen und Rückengymnastik. Die Kurse finden abends statt und kosten nur 60 Euro für zehn Termine. Anmelden können Sie sich online oder direkt bei uns im Büro.' }
+          ] },
+        { kind: 'Gespräch', title: 'Ở phòng khám',
+          lines: [
+            { s: 'Ärztin', v: 'f', t: 'Guten Tag, Herr Becker. Was fehlt Ihnen denn?' },
+            { s: 'Herr Becker', v: 'm', t: 'Ich habe seit drei Tagen Halsschmerzen und Husten. Gestern hatte ich auch Fieber.' },
+            { s: 'Ärztin', v: 'f', t: 'Ich schaue mal. Ihr Hals ist ziemlich rot. Das ist eine Erkältung, nichts Schlimmes. Ich schreibe Ihnen ein Rezept für einen Hustensaft.' },
+            { s: 'Herr Becker', v: 'm', t: 'Muss ich auch Tabletten nehmen?' },
+            { s: 'Ärztin', v: 'f', t: 'Nein, das ist nicht nötig. Trinken Sie viel Tee und bleiben Sie zwei, drei Tage zu Hause. Ich schreibe Sie bis Freitag krank.' },
+            { s: 'Herr Becker', v: 'm', t: 'Vielen Dank, Frau Doktor.' }
+          ] }
+      ],
+      items: [
+        { t: 'mc', c: 0, q: 'Was hat sich geändert?', a: 'Das Gate.', o: ['Die Abflugzeit.', 'Das Ziel des Fluges.', 'Die Fluggesellschaft.'],
+          x: '„Ihr Flug startet heute nicht von Gate B zwölf, sondern von Gate C sieben.“' },
+        { t: 'mc', c: 0, q: 'Wann beginnt das Boarding?', a: 'In 20 Minuten.', o: ['Sofort.', 'In 12 Minuten.', 'In 7 Minuten.'],
+          x: '„Das Boarding beginnt in zwanzig Minuten.“' },
+        { t: 'mc', c: 1, q: 'Welcher Kurs wird NICHT genannt?', a: 'Schwimmen.', o: ['Yoga.', 'Gesund kochen.', 'Rückengymnastik.'],
+          x: 'Các khóa được nhắc tới: „Yoga für Anfänger, gesund kochen und Rückengymnastik“ – không có bơi.' },
+        { t: 'tf', c: 1, q: 'Ein Kurs kostet 60 Euro für zehn Termine.', a: true,
+          x: 'Richtig: „… kosten nur 60 Euro für zehn Termine.“' },
+        { t: 'mc', c: 2, q: 'Seit wann hat Herr Becker Halsschmerzen?', a: 'Seit drei Tagen.', o: ['Seit gestern.', 'Seit einer Woche.', 'Seit Freitag.'],
+          x: '„Ich habe seit drei Tagen Halsschmerzen und Husten.“ (hôm qua là bị sốt)' },
+        { t: 'tf', c: 2, q: 'Herr Becker soll Tabletten nehmen.', a: false,
+          x: 'Falsch: hỏi có phải uống thuốc viên không, bác sĩ trả lời „Nein, das ist nicht nötig.“' },
+        { t: 'mc', c: 2, q: 'Was rät die Ärztin?', a: 'Viel Tee trinken und zu Hause bleiben.', o: ['Sofort ins Krankenhaus gehen.', 'Morgen wieder arbeiten.', 'Viel Sport machen.'],
+          x: '„Trinken Sie viel Tee und bleiben Sie zwei, drei Tage zu Hause.“' }
       ]
     }
   ]

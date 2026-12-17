@@ -8,10 +8,13 @@
      alt cách viết khác vẫn được chấp nhận (chỉ fill)
      x   giải thích (tiếng Việt)
      ref id bài ngữ pháp để ôn lại (nếu có)
+   Phần nghe (id 'hoeren') có thêm clips: [{ kind, title, lines: [{ s: người nói, v: 'f'|'m', t: lời }] }];
+     mỗi câu hỏi có c = số thứ tự đoạn nghe (0, 1, 2 …). App đọc bằng giọng tiếng Đức của máy,
+     mỗi đoạn nghe tối đa 2 lần; lời thoại chỉ hiện khi xem lại sau khi nộp bài.
    ========================================================================= */
 
 DD.addExam({
-  id: 'a1-1', level: 'A1', no: 1, minutes: 30,
+  id: 'a1-1', level: 'A1', no: 1, minutes: 35,
   title: 'Kiểm tra cuối chặng A1 · Đề 1',
   desc: 'Gia đình, mua sắm, ăn uống, nhà ở, giờ giấc · bài đọc: một e-mail',
   sections: [
@@ -119,12 +122,49 @@ DD.addExam({
         { t: 'tf', q: 'Sofia isst gern Fleisch.', a: false,
           x: 'Falsch: „Ich weiß ja, du isst kein Fleisch.“ – Sofia không ăn thịt.' }
       ]
+    },
+    {
+      id: 'hoeren', title: 'Nghe hiểu', note: 'Bấm Nghe để nghe từng đoạn (tối đa 2 lần), rồi trả lời câu hỏi.',
+      clips: [
+        { kind: 'Durchsage', title: 'Thông báo ở nhà ga',
+          lines: [
+            { v: 'f', t: 'Achtung, eine Durchsage am Gleis vier. Der Regionalexpress nach Dresden, planmäßige Abfahrt zehn Uhr fünfzehn, hat heute etwa 20 Minuten Verspätung. Wir bitten um Entschuldigung.' }
+          ] },
+        { kind: 'Telefonnachricht', title: 'Tin nhắn thoại của Sara',
+          lines: [
+            { v: 'f', t: 'Hallo Tom, hier ist Sara. Wir treffen uns morgen nicht um sieben, sondern erst um acht Uhr. Ich muss länger arbeiten. Wir treffen uns direkt vor dem Kino, nicht im Café. Bis morgen!' }
+          ] },
+        { kind: 'Gespräch', title: 'Trong cửa hàng quần áo',
+          lines: [
+            { s: 'Verkäuferin', v: 'f', t: 'Guten Tag, kann ich Ihnen helfen?' },
+            { s: 'Kunde', v: 'm', t: 'Ja, ich suche einen Pullover. In Blau, bitte.' },
+            { s: 'Verkäuferin', v: 'f', t: 'Welche Größe brauchen Sie?' },
+            { s: 'Kunde', v: 'm', t: 'Größe L. Was kostet der hier?' },
+            { s: 'Verkäuferin', v: 'f', t: 'Der kostet 39 Euro. Heute ist alles zehn Prozent billiger.' },
+            { s: 'Kunde', v: 'm', t: 'Gut, den nehme ich.' }
+          ] }
+      ],
+      items: [
+        { t: 'mc', c: 0, q: 'Wohin fährt der Zug?', a: 'Nach Dresden.', o: ['Nach Leipzig.', 'Nach Berlin.', 'Nach Hamburg.'],
+          x: '„Der Regionalexpress nach Dresden …“' },
+        { t: 'mc', c: 0, q: 'Wann fährt der Zug heute ungefähr ab?', a: 'Um 10:35 Uhr.', o: ['Um 10:15 Uhr.', 'Um 10:20 Uhr.', 'Um 11:15 Uhr.'],
+          x: 'Giờ chạy theo lịch là 10:15, nhưng tàu „hat heute etwa 20 Minuten Verspätung“ → khoảng 10:35.' },
+        { t: 'mc', c: 1, q: 'Wann treffen sich Sara und Tom morgen?', a: 'Um acht Uhr.', o: ['Um sieben Uhr.', 'Um neun Uhr.', 'Um halb acht.'],
+          x: '„Wir treffen uns morgen nicht um sieben, sondern erst um acht Uhr.“' },
+        { t: 'mc', c: 1, q: 'Wo treffen sie sich?', a: 'Vor dem Kino.', o: ['Im Café.', 'Bei Sara zu Hause.', 'Am Bahnhof.'],
+          x: '„Wir treffen uns direkt vor dem Kino, nicht im Café.“' },
+        { t: 'tf', c: 2, q: 'Der Mann sucht einen blauen Pullover.', a: true,
+          x: 'Richtig: „Ja, ich suche einen Pullover. In Blau, bitte.“' },
+        { t: 'mc', c: 2, q: 'Was sagt die Verkäuferin über den Preis?', a: 'Heute ist alles zehn Prozent billiger.',
+          o: ['Der Pullover kostet 29 Euro.', 'Heute ist alles kostenlos.', 'Der Pullover kostet 93 Euro.'],
+          x: '„Der kostet 39 Euro. Heute ist alles zehn Prozent billiger.“' }
+      ]
     }
   ]
 });
 
 DD.addExam({
-  id: 'a1-2', level: 'A1', no: 2, minutes: 30,
+  id: 'a1-2', level: 'A1', no: 2, minutes: 35,
   title: 'Kiểm tra cuối chặng A1 · Đề 2',
   desc: 'Sở thích, nghề nghiệp, thời tiết, sức khỏe, đi lại · bài đọc: một ngày làm việc',
   sections: [
@@ -229,6 +269,42 @@ DD.addExam({
           x: '„Dann gehe ich oft im Park spazieren oder ich telefoniere mit meiner Familie in Izmir.“ Mehmet mua rau quả trước giờ làm, không phải trong giờ nghỉ.' },
         { t: 'tf', q: 'Am Dienstag arbeitet Mehmet im Restaurant.', a: false,
           x: 'Falsch: „Am Dienstag ist das Restaurant geschlossen. Dann spiele ich mit Freunden Fußball.“' }
+      ]
+    },
+    {
+      id: 'hoeren', title: 'Nghe hiểu', note: 'Bấm Nghe để nghe từng đoạn (tối đa 2 lần), rồi trả lời câu hỏi.',
+      clips: [
+        { kind: 'Durchsage', title: 'Thông báo trong trung tâm thương mại',
+          lines: [
+            { v: 'f', t: 'Liebe Kundinnen und Kunden, heute haben wir ein Sonderangebot: Alle Schuhe im ersten Stock kosten nur die Hälfte. Unser Kaufhaus schließt heute schon um 18 Uhr.' }
+          ] },
+        { kind: 'Telefonnachricht', title: 'Tin nhắn từ phòng khám',
+          lines: [
+            { v: 'f', t: 'Guten Tag, hier ist die Praxis Doktor Schneider. Frau Yilmaz, Ihr Termin am Donnerstag um neun Uhr geht leider nicht. Können Sie am Freitag um zehn Uhr kommen? Bitte rufen Sie uns zurück. Danke!' }
+          ] },
+        { kind: 'Gespräch', title: 'Lisa và Jan hẹn cuối tuần',
+          lines: [
+            { s: 'Lisa', v: 'f', t: 'Hallo Jan! Was machst du am Samstag?' },
+            { s: 'Jan', v: 'm', t: 'Am Vormittag muss ich arbeiten. Aber am Nachmittag habe ich Zeit.' },
+            { s: 'Lisa', v: 'f', t: 'Super! Wollen wir zusammen schwimmen gehen?' },
+            { s: 'Jan', v: 'm', t: 'Hm, das Wetter ist nicht so gut. Es soll regnen. Gehen wir lieber ins Museum?' },
+            { s: 'Lisa', v: 'f', t: 'Okay, gute Idee. Um drei am Museum?' },
+            { s: 'Jan', v: 'm', t: 'Perfekt, bis Samstag!' }
+          ] }
+      ],
+      items: [
+        { t: 'mc', c: 0, q: 'Was ist heute billiger?', a: 'Schuhe.', o: ['Jacken.', 'Hosen.', 'Taschen.'],
+          x: '„Alle Schuhe im ersten Stock kosten nur die Hälfte.“' },
+        { t: 'mc', c: 0, q: 'Wann schließt das Kaufhaus heute?', a: 'Um 18 Uhr.', o: ['Um 20 Uhr.', 'Um 16 Uhr.', 'Um 19 Uhr.'],
+          x: '„Unser Kaufhaus schließt heute schon um 18 Uhr.“' },
+        { t: 'mc', c: 1, q: 'Wer spricht?', a: 'Eine Arztpraxis.', o: ['Frau Yilmaz.', 'Eine Apotheke.', 'Ein Hotel.'],
+          x: '„… hier ist die Praxis Doktor Schneider.“' },
+        { t: 'mc', c: 1, q: 'Welchen Termin schlägt die Praxis vor?', a: 'Freitag, 10 Uhr.', o: ['Donnerstag, 9 Uhr.', 'Freitag, 9 Uhr.', 'Donnerstag, 10 Uhr.'],
+          x: 'Lịch thứ Năm 9 giờ bị hủy; phòng khám hỏi: „Können Sie am Freitag um zehn Uhr kommen?“' },
+        { t: 'tf', c: 2, q: 'Jan hat am Samstagvormittag Zeit.', a: false,
+          x: 'Falsch: „Am Vormittag muss ich arbeiten.“' },
+        { t: 'mc', c: 2, q: 'Was machen Lisa und Jan am Samstag?', a: 'Sie gehen ins Museum.', o: ['Sie gehen schwimmen.', 'Sie arbeiten zusammen.', 'Sie gehen ins Kino.'],
+          x: 'Jan đề nghị „Gehen wir lieber ins Museum?“ và Lisa đồng ý: „Okay, gute Idee.“' }
       ]
     }
   ]

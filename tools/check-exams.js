@@ -1,7 +1,8 @@
 /* Kiểm tra dữ liệu bài kiểm tra cuối chặng:  node tools/check-exams.js
    - mỗi câu có đề bài, đáp án, giải thích; trắc nghiệm có đúng 3 phương án sai, không trùng
    - câu ngữ pháp có ref trỏ tới bài ngữ pháp có thật
-   - mọi trích dẫn „…“ trong giải thích phần đọc đều có trong bài đọc
+   - mọi trích dẫn „…“ trong giải thích phần đọc/nghe đều có trong bài đọc/lời thoại
+   - phần nghe: mỗi câu trỏ tới một đoạn nghe có thật, mỗi đoạn có ít nhất một câu hỏi
    In ra mọi câu đã điền đáp án đúng để đọc lại (thêm --print). */
 'use strict';
 var fs = require('fs'), path = require('path'), vm = require('vm');
@@ -22,9 +23,13 @@ while ((m = re.exec(html))) {
 var problems = [];
 function P(tag, msg) { problems.push(tag + ': ' + msg); }
 exams.forEach(function (x) {
-  var n = 0, text = x.sections[2] && x.sections[2].text ? x.sections[2].text.p.join(' ') : '';
+  var n = 0, ls = x.sections.filter(function (s) { return s.text; })[0], text = ls ? ls.text.p.join(' ') : '';
   if (!text) P(x.id, 'thiếu bài đọc');
   x.sections.forEach(function (sec, si) {
+    (sec.clips || []).forEach(function (cl, ci) {
+      if (!sec.items.some(function (it) { return it.c === ci; })) P(x.id, 'đoạn nghe ' + (ci + 1) + ' chưa có câu hỏi');
+      cl.lines.forEach(function (ln) { if (ln.v !== 'f' && ln.v !== 'm') P(x.id, 'đoạn nghe ' + (ci + 1) + ': v phải là f hoặc m'); });
+    });
     sec.items.forEach(function (it) {
       var tag = x.id + ' #' + (++n);
       if (!it.q || !String(it.q).trim()) P(tag, 'thiếu đề bài');
@@ -41,11 +46,17 @@ exams.forEach(function (x) {
       } else if (it.t === 'tf') {
         if (typeof it.a !== 'boolean') P(tag, 'đáp án Richtig/Falsch phải là true/false');
       } else P(tag, 'loại câu không hợp lệ: ' + it.t);
-      if (si === 2) {
+      var src = null;
+      if (sec.text) src = text;
+      if (sec.clips) {
+        if (typeof it.c !== 'number' || !sec.clips[it.c]) P(tag, 'c không trỏ tới đoạn nghe nào');
+        else src = sec.clips[it.c].lines.map(function (l) { return l.t; }).join(' ');
+      }
+      if (src) {
         (it.x.match(/„([^“]+)“/g) || []).forEach(function (qt) {
           qt.slice(1, -1).split(/\s*…\s*/).forEach(function (frag) {
             frag = frag.replace(/\[[^\]]*\]\s*/g, '').replace(/^[\s.,]+|[\s.,]+$/g, '');
-            if (frag.length >= 6 && text.indexOf(frag) < 0) P(tag, 'trích dẫn không có trong bài đọc: ' + frag);
+            if (frag.length >= 6 && src.indexOf(frag) < 0) P(tag, 'trích dẫn không có trong ' + (sec.clips ? 'lời thoại' : 'bài đọc') + ': ' + frag);
           });
         });
       }

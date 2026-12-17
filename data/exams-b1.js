@@ -1,10 +1,10 @@
 /* =========================================================================
    DeutschDeck – Bài kiểm tra cuối chặng B1 (2 đề)
-   Cấu trúc câu hỏi: xem data/exams-a1.js
+   Cấu trúc câu hỏi và phần nghe: xem data/exams-a1.js
    ========================================================================= */
 
 DD.addExam({
-  id: 'b1-1', level: 'B1', no: 1, minutes: 45,
+  id: 'b1-1', level: 'B1', no: 1, minutes: 50,
   title: 'Kiểm tra cuối chặng B1 · Đề 1',
   desc: 'Nghề nghiệp, sức khỏe, môi trường, quan hệ · bài đọc: bài tạp chí về tuần làm việc 4 ngày',
   sections: [
@@ -128,12 +128,57 @@ DD.addExam({
           o: ['Alle Firmen sollten das Modell sofort einführen.', 'In Geschäften ist das Modell besonders leicht einzuführen.', 'Das Modell funktioniert nur in Krankenhäusern.'],
           x: '„… dass das Modell nicht für jede Branche geeignet ist.“ Ở bệnh viện và cửa hàng thì khó áp dụng hơn.' }
       ]
+    },
+    {
+      id: 'hoeren', title: 'Nghe hiểu', note: 'Bấm Nghe để nghe từng đoạn (tối đa 2 lần), rồi trả lời câu hỏi.',
+      clips: [
+        { kind: 'Radio', title: 'Tin giao thông',
+          lines: [
+            { v: 'm', t: 'Und nun die Verkehrsmeldungen. Auf der A7 zwischen Kassel-Nord und Göttingen gibt es nach einem Unfall einen Stau von acht Kilometern. Die Polizei empfiehlt, die Autobahn bei Kassel-Nord zu verlassen und über die Bundesstraße zu fahren. In der Innenstadt von Kassel ist die Königsstraße wegen eines Stadtfestes noch bis Sonntagabend gesperrt.' }
+          ] },
+        { kind: 'Telefonnachricht', title: 'Tin nhắn từ phòng nhân sự',
+          lines: [
+            { v: 'f', t: 'Hallo Herr Wagner, hier ist Sabine Roth aus der Personalabteilung. Es geht um Ihr Vorstellungsgespräch für die Stelle in der Buchhaltung. Leider muss ich den Termin am Montag absagen, weil unsere Abteilungsleiterin krank ist. Wir würden Sie stattdessen gern am Mittwoch um vierzehn Uhr einladen. Bringen Sie bitte Ihre Zeugnisse im Original mit. Wenn Ihnen der Termin nicht passt, schreiben Sie mir einfach eine E-Mail. Vielen Dank und bis bald!' }
+          ] },
+        { kind: 'Interview', title: 'Phỏng vấn trên radio về một khu vườn chung',
+          lines: [
+            { s: 'Moderator', v: 'm', t: 'Heute ist Lena Fischer bei uns im Studio. Frau Fischer, Sie haben vor zwei Jahren einen Gemeinschaftsgarten in Leipzig gegründet. Wie kam es dazu?' },
+            { s: 'Lena Fischer', v: 'f', t: 'Ich wohne in einer Wohnung ohne Balkon und wollte unbedingt eigenes Gemüse anbauen. Hinter unserem Haus gab es eine freie Fläche, auf der nur Unkraut wuchs. Also habe ich die Stadt gefragt, ob wir die Fläche nutzen dürfen.' },
+            { s: 'Moderator', v: 'm', t: 'Und die Stadt hat sofort ja gesagt?' },
+            { s: 'Lena Fischer', v: 'f', t: 'Nein, das hat fast ein Jahr gedauert. Wir mussten viele Formulare ausfüllen. Aber jetzt haben wir einen Vertrag für zehn Jahre.' },
+            { s: 'Moderator', v: 'm', t: 'Wer macht bei Ihnen mit?' },
+            { s: 'Lena Fischer', v: 'f', t: 'Etwa vierzig Leute: Familien, Studierende, Rentner und viele Menschen, die noch nicht lange in Deutschland leben. Beim Gärtnern lernt man sich ganz leicht kennen, auch wenn man die Sprache noch nicht so gut spricht.' },
+            { s: 'Moderator', v: 'm', t: 'Und was passiert mit dem Gemüse?' },
+            { s: 'Lena Fischer', v: 'f', t: 'Jeder darf ernten, was er braucht. Was übrig bleibt, bringen wir zur Tafel, also zu einer Organisation, die Lebensmittel an Menschen mit wenig Geld verteilt.' }
+          ] }
+      ],
+      items: [
+        { t: 'mc', c: 0, q: 'Warum gibt es auf der A7 einen Stau?', a: 'Wegen eines Unfalls.', o: ['Wegen einer Baustelle.', 'Wegen eines Stadtfestes.', 'Wegen schlechten Wetters.'],
+          x: '„… gibt es nach einem Unfall einen Stau von acht Kilometern.“ Lễ hội (Stadtfest) là lý do đóng đường Königsstraße trong thành phố.' },
+        { t: 'tf', c: 0, q: 'Die Königsstraße ist bis Sonntagabend gesperrt.', a: true,
+          x: 'Richtig: „… ist die Königsstraße wegen eines Stadtfestes noch bis Sonntagabend gesperrt.“' },
+        { t: 'mc', c: 1, q: 'Warum wird der Termin am Montag abgesagt?', a: 'Die Abteilungsleiterin ist krank.',
+          o: ['Herr Wagner hat keine Zeit.', 'Die Stelle ist schon vergeben.', 'Frau Roth ist im Urlaub.'],
+          x: '„… weil unsere Abteilungsleiterin krank ist.“' },
+        { t: 'mc', c: 1, q: 'Was soll Herr Wagner mitbringen?', a: 'Seine Zeugnisse im Original.', o: ['Einen Lebenslauf mit Foto.', 'Seinen Personalausweis.', 'Einen Laptop.'],
+          x: '„Bringen Sie bitte Ihre Zeugnisse im Original mit.“' },
+        { t: 'tf', c: 1, q: 'Wenn Herr Wagner am Mittwoch keine Zeit hat, soll er anrufen.', a: false,
+          x: 'Falsch: „Wenn Ihnen der Termin nicht passt, schreiben Sie mir einfach eine E-Mail.“' },
+        { t: 'mc', c: 2, q: 'Warum hat Lena Fischer den Garten gegründet?', a: 'Sie wollte eigenes Gemüse anbauen, hatte aber keinen Balkon.',
+          o: ['Sie wollte Gemüse verkaufen.', 'Die Stadt hat sie darum gebeten.', 'Sie wollte neue Leute für ihren Verein finden.'],
+          x: '„Ich wohne in einer Wohnung ohne Balkon und wollte unbedingt eigenes Gemüse anbauen.“' },
+        { t: 'tf', c: 2, q: 'Die Stadt hat sofort erlaubt, die Fläche zu nutzen.', a: false,
+          x: 'Falsch: „Nein, das hat fast ein Jahr gedauert.“' },
+        { t: 'mc', c: 2, q: 'Was passiert mit dem Gemüse, das übrig bleibt?', a: 'Es wird zur Tafel gebracht.',
+          o: ['Es wird auf dem Markt verkauft.', 'Es wird weggeworfen.', 'Die Stadt bekommt es.'],
+          x: '„Was übrig bleibt, bringen wir zur Tafel …“ – tổ chức phát thực phẩm cho người có ít tiền.' }
+      ]
     }
   ]
 });
 
 DD.addExam({
-  id: 'b1-2', level: 'B1', no: 2, minutes: 45,
+  id: 'b1-2', level: 'B1', no: 2, minutes: 50,
   title: 'Kiểm tra cuối chặng B1 · Đề 2',
   desc: 'Tiền bạc, công việc, xã hội, truyền thông, dịch vụ · bài đọc: phỏng vấn một năm không smartphone',
   sections: [
@@ -265,6 +310,50 @@ DD.addExam({
         { t: 'mc', q: 'Was empfiehlt Jana anderen Menschen?', a: 'Es zuerst für eine kürzere Zeit zu versuchen.',
           o: ['Ihr Smartphone sofort zu verkaufen.', 'Unbedingt ein ganzes Jahr ohne Handy zu leben.', 'Mehr soziale Netzwerke zu benutzen.'],
           x: '„… aber vielleicht nicht gleich für ein ganzes Jahr. Schon ein Monat kann zeigen, wie abhängig man vom Handy ist.“' }
+      ]
+    },
+    {
+      id: 'hoeren', title: 'Nghe hiểu', note: 'Bấm Nghe để nghe từng đoạn (tối đa 2 lần), rồi trả lời câu hỏi.',
+      clips: [
+        { kind: 'Durchsage', title: 'Thông báo trên tàu',
+          lines: [
+            { v: 'f', t: 'Sehr geehrte Fahrgäste, wegen einer technischen Störung am Zug endet diese Fahrt heute bereits in Fulda. Reisende nach Frankfurt nutzen bitte den Intercity, der um sechzehn Uhr zweiundvierzig von Gleis 3 abfährt. Ihre Fahrkarten gelten auch in diesem Zug. Wir bitten um Ihr Verständnis.' }
+          ] },
+        { kind: 'Radio', title: 'Tin ngắn về thư viện thành phố',
+          lines: [
+            { v: 'm', t: 'Die Stadtbibliothek in Bremen hat ab nächster Woche länger geöffnet: Montag bis Samstag von neun bis zweiundzwanzig Uhr. Außerdem können sich alle Bürgerinnen und Bürger ab sofort kostenlos einen Bibliotheksausweis ausstellen lassen. Bisher kostete er zwölf Euro im Jahr. Die Stadt möchte damit erreichen, dass vor allem mehr junge Menschen die Bibliothek nutzen.' }
+          ] },
+        { kind: 'Gespräch', title: 'Daniel kể chuyện chuyển về nông thôn',
+          lines: [
+            { s: 'Katrin', v: 'f', t: 'Stimmt es, dass ihr aus München wegziehen wollt, Daniel?' },
+            { s: 'Daniel', v: 'm', t: 'Ja, im Sommer ziehen wir in ein kleines Dorf in der Nähe von Rosenheim. Die Mieten in München sind einfach zu hoch. Für unsere Dreizimmerwohnung zahlen wir fast zweitausend Euro.' },
+            { s: 'Katrin', v: 'f', t: 'Und was ist mit deiner Arbeit?' },
+            { s: 'Daniel', v: 'm', t: 'Meine Firma erlaubt mir, drei Tage pro Woche im Homeoffice zu arbeiten. An den anderen zwei Tagen fahre ich mit dem Zug nach München. Das dauert etwa eine Stunde.' },
+            { s: 'Katrin', v: 'f', t: 'Hast du keine Angst, dass es dir auf dem Land zu langweilig wird?' },
+            { s: 'Daniel', v: 'm', t: 'Ein bisschen schon. Aber für die Kinder ist es toll: Sie können draußen spielen, und die Schule ist nur fünf Minuten zu Fuß entfernt. Und ehrlich gesagt freue ich mich auch auf die Ruhe.' },
+            { s: 'Katrin', v: 'f', t: 'Dann besuche ich euch bestimmt bald!' }
+          ] }
+      ],
+      items: [
+        { t: 'mc', c: 0, q: 'Warum endet der Zug in Fulda?', a: 'Wegen einer technischen Störung.', o: ['Wegen eines Streiks.', 'Wegen eines Unwetters.', 'Wegen Bauarbeiten.'],
+          x: '„… wegen einer technischen Störung am Zug endet diese Fahrt heute bereits in Fulda.“' },
+        { t: 'tf', c: 0, q: 'Reisende nach Frankfurt brauchen für den Intercity eine neue Fahrkarte.', a: false,
+          x: 'Falsch: „Ihre Fahrkarten gelten auch in diesem Zug.“' },
+        { t: 'mc', c: 1, q: 'Was ändert sich bei den Öffnungszeiten?', a: 'Die Bibliothek ist abends länger geöffnet.',
+          o: ['Die Bibliothek ist auch sonntags geöffnet.', 'Die Bibliothek öffnet erst um zwölf Uhr.', 'Die Bibliothek ist samstags geschlossen.'],
+          x: 'Thư viện „hat ab nächster Woche länger geöffnet: Montag bis Samstag von neun bis zweiundzwanzig Uhr“ – mở đến 22 giờ, Chủ nhật không mở.' },
+        { t: 'tf', c: 1, q: 'Der Bibliotheksausweis kostet jetzt zwölf Euro im Jahr.', a: false,
+          x: 'Falsch: thẻ bây giờ miễn phí; „Bisher kostete er zwölf Euro im Jahr.“' },
+        { t: 'mc', c: 1, q: 'Was möchte die Stadt erreichen?', a: 'Mehr junge Menschen sollen die Bibliothek nutzen.',
+          o: ['Die Bibliothek soll mehr Geld verdienen.', 'Die Bibliothek soll mehr Bücher kaufen.', 'Weniger Menschen sollen abends kommen.'],
+          x: '„… dass vor allem mehr junge Menschen die Bibliothek nutzen.“' },
+        { t: 'mc', c: 2, q: 'Warum zieht Daniels Familie aufs Land?', a: 'Die Mieten in München sind zu hoch.',
+          o: ['Daniel hat eine neue Stelle in Rosenheim.', 'Die Kinder gehen dort schon zur Schule.', 'Daniel findet München zu laut.'],
+          x: '„Die Mieten in München sind einfach zu hoch.“' },
+        { t: 'mc', c: 2, q: 'Wie oft fährt Daniel in Zukunft nach München?', a: 'Zweimal pro Woche.', o: ['Dreimal pro Woche.', 'Jeden Tag.', 'Einmal im Monat.'],
+          x: '„… drei Tage pro Woche im Homeoffice … An den anderen zwei Tagen fahre ich mit dem Zug nach München.“' },
+        { t: 'tf', c: 2, q: 'Daniel hat überhaupt keine Angst vor dem Leben auf dem Land.', a: false,
+          x: 'Falsch: Katrin hỏi anh có sợ ở nông thôn sẽ buồn chán không, Daniel trả lời „Ein bisschen schon.“' }
       ]
     }
   ]

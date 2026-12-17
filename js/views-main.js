@@ -117,7 +117,7 @@ V.home = function () {
     qtile('#/quiz', 'quiz', 'Quiz tự luận', 'Chọn bài, gõ đáp án, kiểm tra từng câu', '#0f9488') +
     qtile('#/listen/__all', 'ear', 'Nghe – viết', 'Nghe phát âm rồi gõ lại từ', '#c96f0a') +
     qtile('#/gpractice', 'book', 'Luyện ngữ pháp', 'Từng câu một, ôn lại câu sai', '#d1477a') +
-    qtile('#/exam', 'test', 'Bài kiểm tra cuối chặng', 'Đề A1 · A2 · B1 có giờ và chấm điểm', '#3451d1') + '</div>';
+    qtile('#/exam', 'test', 'Bài kiểm tra cuối chặng', 'Đề A1 · A2 · B1 có nghe, có giờ, chấm điểm', '#3451d1') + '</div>';
   h += '</div>';
   UI.view.innerHTML = h;
   if (bkDays) {
@@ -169,7 +169,7 @@ V.course = function (tab) {
       h += '<div class="modul"><div class="modhead">Kết thúc chặng ' + tab + '</div><div class="lessons">' + exs.map(function (x) {
         var r = DD.examRecord(x.id);
         return '<a class="card lesson exend" href="#/exam/' + enc(x.id) + '" style="--c:' + lvColor(tab) + '"><span class="num"><span class="si">' + ic('test') + '</span></span>' +
-          '<span class="grow"><b class="t">Bài kiểm tra cuối chặng · Đề ' + x.no + '</b><small>' + x.total + ' câu · ' + x.minutes + ' phút · từ vựng, ngữ pháp, đọc hiểu' + (r && r.attempts && r.attempts.length ? ' · cao nhất ' + r.best + '%' : '') + '</small></span>' +
+          '<span class="grow"><b class="t">Bài kiểm tra cuối chặng · Đề ' + x.no + '</b><small>' + x.total + ' câu · ' + x.minutes + ' phút · từ vựng, ngữ pháp, đọc, nghe' + (r && r.attempts && r.attempts.length ? ' · cao nhất ' + r.best + '%' : '') + '</small></span>' +
           (r && r.best >= 60 ? '<span class="flag" title="Đã đạt">' + ic('check', 'sm') + '</span>' : '') + '</a>';
       }).join('') + '</div></div>';
     }
