@@ -19,6 +19,9 @@ Tiến độ lưu trong `localStorage` của trình duyệt. Nhớ vào **Tiến
 - **Lưu bài đã làm:** mỗi câu bài tập ngữ pháp lưu lại câu trả lời lần gần nhất (`S.gq`), nên tải lại trang hay mở lại
   file vẫn thấy đúng bài đã làm; có nút *Làm lại câu này*, *Làm lại câu sai*, *Làm lại tất cả*. Lượt *Luyện ngữ pháp*
   đang dở được lưu sau mỗi câu (`localStorage['deutschdeck.gpsession']`) và hỏi *Làm tiếp* khi mở lại.
+- **Bài kiểm tra cuối chặng** (`#/exam`): 6 đề (2 đề mỗi cấp A1, A2, B1), mỗi đề có phần từ vựng, ngữ pháp
+  và một bài đọc, 30–45 phút, có đồng hồ, bảng câu hỏi, đánh dấu câu, tự nộp khi hết giờ. Chấm điểm từng phần
+  (đạt từ 60%), xem lại từng câu với đáp án + giải thích tiếng Việt, gợi ý bài ngữ pháp cần ôn, lưu lịch sử điểm.
 - **9 chế độ học**: Học (trắc nghiệm → tự viết), Lật thẻ, Viết, Nghe – viết, Ghép thẻ, der/die/das,
   Động từ (Perfekt/Präteritum), Kiểm tra, Quiz.
 - **Ôn tập giãn cách**: 8 hộp, khoảng cách 0–1–2–4–8–16–32–64 ngày; dự báo số từ cần ôn 7 ngày tới.
@@ -37,6 +40,7 @@ js/ui.js                biểu tượng, thanh bên, tìm nhanh, hộp thoại, 
 js/views-main.js        trang: Hôm nay, Lộ trình, Bài học, Ôn tập, Ngữ pháp, Từ điển, Tiến độ, Cài đặt…
 js/views-study.js       các chế độ học
 js/grammar-practice.js  luyện ngữ pháp: câu tự sinh, lưu kết quả, ôn câu sai
+js/exam.js              bài kiểm tra cuối chặng: làm bài có giờ, chấm điểm, xem lại
 js/pwa.js               cài như app, giữ dữ liệu lâu dài, nhắc sao lưu
 js/main.js              khởi động
 sw.js                   service worker: lưu sẵn file để chạy offline khi cài từ bản online
@@ -47,6 +51,8 @@ data/menschen-a2.js     từ vựng Lektion 1–24 (A2)
 data/menschen-b1.js     từ vựng Lektion 1–24 (B1)
 data/grammar-a1.js …    bài ngữ pháp theo cấp độ
 data/grammar-more-*.js  câu luyện bổ sung cho từng bài ngữ pháp
+data/exams-a1.js …      đề kiểm tra cuối chặng A1, A2, B1
+tools/check-exams.js    kiểm tra dữ liệu đề (node tools/check-exams.js)
 data/extra/             bộ chủ đề của phiên bản cũ + file "Xuất file" bạn tự thêm
 ```
 
@@ -64,6 +70,37 @@ Bản online chạy trên GitHub Pages (Settings → Pages → nhánh `main`, th
   Thêm file JS/CSS mới chỉ cần khai báo trong `index.html`; `sw.js` tự đọc danh sách từ đó.
 - Mỗi nơi mở (file trên máy, link online, app đã cài trên iPhone) giữ tiến độ **riêng**.
   Chuyển dữ liệu bằng *Sao lưu* → *Khôi phục*. Trang chủ nhắc sao lưu khi đã 7 ngày chưa sao lưu.
+
+## Bài kiểm tra cuối chặng
+
+Mỗi đề là một lệnh `DD.addExam({...})` trong `data/exams-a1.js`, `exams-a2.js`, `exams-b1.js`:
+
+```js
+DD.addExam({
+  id: 'a1-3', level: 'A1', no: 3, minutes: 30,
+  title: 'Kiểm tra cuối chặng A1 · Đề 3', desc: 'Chủ đề … · bài đọc: …',
+  sections: [
+    { id: 'wort', title: 'Từ vựng', note: '…', items: [ /* câu hỏi */ ] },
+    { id: 'gram', title: 'Ngữ pháp', note: '…', items: [ /* câu hỏi, mỗi câu có ref */ ] },
+    { id: 'lesen', title: 'Đọc hiểu', note: '…',
+      text: { kind: 'E-Mail', title: 'Betreff: …', p: ['Đoạn 1', 'Đoạn 2'] }, items: [ /* câu hỏi */ ] }
+  ]
+});
+```
+
+Ba loại câu hỏi:
+
+| `t` | Dạng | Trường |
+|---|---|---|
+| `mc` | trắc nghiệm | `q` đề (`___` là chỗ trống), `a` đáp án đúng, `o` đúng **3** phương án sai, `x` giải thích, `ref` id bài ngữ pháp |
+| `fill` | điền **một** từ | `q`, `a`, `alt` (cách viết khác chấp nhận được), `x`, `ref` |
+| `tf` | Richtig / Falsch | `q`, `a: true` (Richtig) hoặc `false` (Falsch), `x` (nên trích nguyên văn câu trong bài đọc bằng „…“) |
+
+- App tự xáo thứ tự phương án mỗi lần làm. Điền từ không phân biệt hoa/thường và chấp nhận ae/oe/ue/ss thay cho
+  ä/ö/ü/ß (nhưng *fahrt* ≠ *fährt*).
+- Bài đang làm dở lưu ở `localStorage['deutschdeck.exam']`; kết quả lưu ở `S.exams` (nằm trong file sao lưu).
+- Sau khi sửa đề, chạy `node tools/check-exams.js` (thêm `--print` để in mọi câu đã điền đáp án): script báo lỗi nếu
+  thiếu đáp án/giải thích, phương án trùng, `ref` sai, hoặc trích dẫn trong giải thích không có trong bài đọc.
 
 ## Thêm / sửa từ vựng
 

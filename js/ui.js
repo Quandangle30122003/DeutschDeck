@@ -21,6 +21,7 @@ var ICONS = {
   plus: '<path d="M12 5v14M5 12h14"/>',
   download: '<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
   upload: '<path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
   phone: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/>',
   shield: '<path d="M12 3 4 6v6c0 4.5 3.4 8 8 9 4.6-1 8-4.5 8-9V6z"/><path d="m9 12 2 2 4-4"/>',
   moon: '<path d="M20.5 14.5A8.5 8.5 0 1 1 9.5 3.5a7 7 0 0 0 11 11z"/>',
@@ -244,7 +245,7 @@ var PAGES = [
   ['Hôm nay', '#/', 'home'], ['Lộ trình Menschen A1', '#/course/A1', 'map'], ['Lộ trình Menschen A2', '#/course/A2', 'map'],
   ['Lộ trình Menschen B1', '#/course/B1', 'map'], ['Ôn tập', '#/review', 'repeat'], ['Luyện tập', '#/practice', 'dumbbell'],
   ['Luyện der / die / das', '#/artikel', 'tag'], ['Luyện động từ bất quy tắc', '#/verbs', 'verb'], ['Quiz', '#/quiz', 'quiz'],
-  ['Ngữ pháp', '#/grammar', 'book'], ['Luyện ngữ pháp', '#/gpractice', 'sparkle'], ['Từ điển', '#/words', 'list'], ['Tiến độ', '#/stats', 'chart'], ['Cài đặt', '#/settings', 'settings'],
+  ['Ngữ pháp', '#/grammar', 'book'], ['Luyện ngữ pháp', '#/gpractice', 'sparkle'], ['Bài kiểm tra cuối chặng A1 · A2 · B1', '#/exam', 'test'], ['Từ điển', '#/words', 'list'], ['Tiến độ', '#/stats', 'chart'], ['Cài đặt', '#/settings', 'settings'],
   ['Tạo bộ từ mới', '#/new', 'plus'], ['Nhập danh sách từ', '#/import', 'upload']
 ];
 UI.palette = function (initial) {
@@ -378,6 +379,7 @@ UI.parentHash = function (r) {
     case 'quiz': case 'artikel': case 'verbs': return id ? poolHome(id) : '#/practice';
     case 'grammar': return id ? '#/grammar' : '#/';
     case 'gpractice': return id && DD.grammarById[id] ? '#/grammar/' + enc(id) : '#/grammar';
+    case 'exam': return !id ? '#/' : r.arg2 === 'run' ? '#/exam/' + enc(id) : '#/exam';
     case 'edit': return id ? '#/deck/' + enc(id) : '#/course/mine';
     case 'new': case 'import': return '#/course/mine';
     default: return '#/';
@@ -409,6 +411,7 @@ UI.renderNav = function (name, arg) {
     + item('review', 'repeat', 'Ôn tập', 'Ôn tập', '#/review', false, due > 999 ? '999+' : due)
     + item('practice', 'dumbbell', 'Luyện tập', 'Luyện', '#/practice')
     + item('grammar', 'book', 'Ngữ pháp', 'Ngữ pháp', '#/grammar')
+    + item('exam', 'test', 'Bài kiểm tra', 'Kiểm tra', '#/exam')
     + item('words', 'list', 'Từ điển', 'Từ điển', '#/words', true)
     + item('stats', 'chart', 'Tiến độ', 'Tiến độ', '#/stats', true);
   var custom = DD.decksOfKind('custom');

@@ -18,6 +18,9 @@ DD.addLessons = function (level, book, list) {
 };
 DD.addGrammar = function (list) { (list || []).forEach(function (g) { DD.grammar.push(g); }); };
 /* câu luyện bổ sung cho một bài ngữ pháp (data/grammar-more-*.js) */
+/* bài kiểm tra cuối chặng (data/exams-*.js) */
+DD.exams = []; DD.examById = {};
+DD.addExam = function (x) { if (x && x.id && !DD.examById[x.id]) { DD.exams.push(x); DD.examById[x.id] = x; } };
 DD.moreExercises = {};
 DD.addExercises = function (id, list) { DD.moreExercises[id] = (DD.moreExercises[id] || []).concat(list || []); };
 

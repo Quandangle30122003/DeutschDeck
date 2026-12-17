@@ -116,7 +116,8 @@ V.home = function () {
     qtile('#/verbs', 'verb', 'Động từ bất quy tắc', 'Luyện Perfekt và Präteritum', '#7b4ce6') +
     qtile('#/quiz', 'quiz', 'Quiz tự luận', 'Chọn bài, gõ đáp án, kiểm tra từng câu', '#0f9488') +
     qtile('#/listen/__all', 'ear', 'Nghe – viết', 'Nghe phát âm rồi gõ lại từ', '#c96f0a') +
-    qtile('#/gpractice', 'book', 'Luyện ngữ pháp', 'Từng câu một, ôn lại câu sai', '#d1477a') + '</div>';
+    qtile('#/gpractice', 'book', 'Luyện ngữ pháp', 'Từng câu một, ôn lại câu sai', '#d1477a') +
+    qtile('#/exam', 'test', 'Bài kiểm tra cuối chặng', 'Đề A1 · A2 · B1 có giờ và chấm điểm', '#3451d1') + '</div>';
   h += '</div>';
   UI.view.innerHTML = h;
   if (bkDays) {
@@ -150,7 +151,7 @@ V.course = function (tab) {
     h += '<div class="card progcard" style="margin:0 0 24px">' + UI.ring(cs.pct, 64, lvColor(tab), null, 11) +
       '<div class="grow"><b>Menschen ' + tab + ' · ' + DD.levelInfo[tab].label + '</b><div class="bar thick" style="margin-top:8px"><i style="width:' + (cs.total ? cs.done / cs.total * 100 : 0) + '%"></i><i class="l" style="width:' + (cs.total ? cs.learn / cs.total * 100 : 0) + '%"></i></div>' +
       '<div class="legend"><span><i class="d done"></i>Đã thuộc<b>' + cs.done + '</b></span><span><i class="d learn"></i>Đang học<b>' + cs.learn + '</b></span><span><i class="d"></i>Chưa học<b>' + cs.fresh + '</b></span></div></div>' +
-      '<div class="row"><a class="btn sm" href="#/quiz/level-' + tab + '">' + ic('quiz', 'sm') + 'Quiz ' + tab + '</a><a class="btn sm" href="#/grammar?lv=' + tab + '">' + ic('book', 'sm') + 'Ngữ pháp ' + tab + '</a></div></div>';
+      '<div class="row"><a class="btn sm" href="#/quiz/level-' + tab + '">' + ic('quiz', 'sm') + 'Quiz ' + tab + '</a><a class="btn sm" href="#/grammar?lv=' + tab + '">' + ic('book', 'sm') + 'Ngữ pháp ' + tab + '</a><a class="btn sm" href="#/exam">' + ic('test', 'sm') + 'Kiểm tra ' + tab + '</a></div></div>';
     Object.keys(byM).sort(function (a, b) { return a - b; }).forEach(function (m) {
       var from = byM[m][0].n, to = byM[m][byM[m].length - 1].n;
       h += '<div class="modul"><div class="modhead">Modul ' + m + ' · Lektion ' + from + '–' + to + '</div><div class="lessons">';
@@ -163,6 +164,15 @@ V.course = function (tab) {
       });
       h += '</div></div>';
     });
+    var exs = (DD.examList ? DD.examList() : []).filter(function (x) { return x.level === tab; });
+    if (exs.length) {
+      h += '<div class="modul"><div class="modhead">Kết thúc chặng ' + tab + '</div><div class="lessons">' + exs.map(function (x) {
+        var r = DD.examRecord(x.id);
+        return '<a class="card lesson exend" href="#/exam/' + enc(x.id) + '" style="--c:' + lvColor(tab) + '"><span class="num"><span class="si">' + ic('test') + '</span></span>' +
+          '<span class="grow"><b class="t">Bài kiểm tra cuối chặng · Đề ' + x.no + '</b><small>' + x.total + ' câu · ' + x.minutes + ' phút · từ vựng, ngữ pháp, đọc hiểu' + (r && r.attempts && r.attempts.length ? ' · cao nhất ' + r.best + '%' : '') + '</small></span>' +
+          (r && r.best >= 60 ? '<span class="flag" title="Đã đạt">' + ic('check', 'sm') + '</span>' : '') + '</a>';
+      }).join('') + '</div></div>';
+    }
   } else {
     var kind = tab === 'mine' ? 'custom' : 'extra';
     var decks = DD.decksOfKind(kind);
