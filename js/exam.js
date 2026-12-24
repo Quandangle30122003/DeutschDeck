@@ -22,7 +22,7 @@ function $$(sel) { return UI.view.querySelectorAll(sel); }
 
 var SKEY = 'deutschdeck.exam';
 var PASS = 60;                       // % để đạt (giống các kỳ thi Goethe/ÖSD)
-var LEVELS = ['A1', 'A2', 'B1'];
+function levels() { return DD.levels; }
 var TF = [['R', 'Richtig', 'Đúng'], ['F', 'Falsch', 'Sai']];
 
 /* ------------------------------------------------------------ dữ liệu đề */
@@ -58,7 +58,7 @@ function isRight(it, v) {
 DD.examIsRight = isRight; DD.examNorm = norm;
 
 /* ----------------------------------------------------- phần NGHE (TTS) */
-var RATE = { A1: 0.85, A2: 0.92, B1: 0.98 };
+var RATE = { A1: 0.85, A2: 0.92, B1: 0.98, B2: 1.0 };
 var audio = { token: 0, key: null };
 function deVoices() { return DD.tts.ok ? DD.tts.voices() : []; }
 DD.examVoices = deVoices;
@@ -170,7 +170,7 @@ function listPage() {
   var h = '<div class="page">' +
     '<h1>Bài kiểm tra cuối chặng</h1><p class="sub">Mỗi đề gồm phần <b>từ vựng</b>, <b>ngữ pháp</b>, <b>một bài đọc</b> và <b>phần nghe</b>, làm trong 35–50 phút. ' +
     'Đạt từ ' + PASS + '% trở lên. Sau khi nộp bài bạn xem lại từng câu với đáp án và lời giải thích.</p>';
-  LEVELS.forEach(function (lv) {
+  levels().forEach(function (lv) {
     var list = DD.examList().filter(function (x) { return x.level === lv; });
     if (!list.length) return;
     h += '<div class="exlevel"><div class="row" style="gap:10px;margin:26px 0 12px">' + UI.lvTag(lv, lv) + '<h2 style="margin:0;font-size:19px">Cuối chặng ' + lv + '</h2></div><div class="excards">';

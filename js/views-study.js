@@ -469,7 +469,7 @@ function sourcePicker(picked, filter) {
   }
   var h = group('sp', 'Đặc biệt', 'var(--accent)', [pick('__due', 'Ôn tập hôm nay'), pick('__star', 'Từ gắn sao'), pick('__hard', 'Từ hay sai')], true);
   DD.levels.forEach(function (lv) {
-    h += group(lv, 'Menschen ' + lv, (DD.levelInfo[lv]).color, DD.lessonsOf(lv).map(function (d) { return pick(d.id, d.title, 'L' + d.n); }));
+    h += group(lv, DD.levelTitle(lv), (DD.levelInfo[lv]).color, DD.lessonsOf(lv).map(function (d) { return pick(d.id, d.title, 'L' + d.n); }));
   });
   h += group('x', 'Bộ chủ đề', 'var(--lv-x)', DD.decksOfKind('extra').map(function (d) { return pick(d.id, d.title); }));
   h += group('me', 'Bộ của tôi', 'var(--lv-me)', DD.decksOfKind('custom').map(function (d) { return pick(d.id, d.title); }));

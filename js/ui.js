@@ -243,9 +243,9 @@ UI.confirm = function (title, text, okLabel, onOk, danger) {
 /* ---------------------------------------------------- bảng lệnh tìm kiếm */
 var PAGES = [
   ['Hôm nay', '#/', 'home'], ['Lộ trình Menschen A1', '#/course/A1', 'map'], ['Lộ trình Menschen A2', '#/course/A2', 'map'],
-  ['Lộ trình Menschen B1', '#/course/B1', 'map'], ['Ôn tập', '#/review', 'repeat'], ['Luyện tập', '#/practice', 'dumbbell'],
+  ['Lộ trình Menschen B1', '#/course/B1', 'map'], ['Lộ trình Sicher! B2', '#/course/B2', 'map'], ['Ôn tập', '#/review', 'repeat'], ['Luyện tập', '#/practice', 'dumbbell'],
   ['Luyện der / die / das', '#/artikel', 'tag'], ['Luyện động từ bất quy tắc', '#/verbs', 'verb'], ['Quiz', '#/quiz', 'quiz'],
-  ['Ngữ pháp', '#/grammar', 'book'], ['Luyện ngữ pháp', '#/gpractice', 'sparkle'], ['Bài kiểm tra cuối chặng A1 · A2 · B1', '#/exam', 'test'], ['Từ điển', '#/words', 'list'], ['Tiến độ', '#/stats', 'chart'], ['Cài đặt', '#/settings', 'settings'],
+  ['Ngữ pháp', '#/grammar', 'book'], ['Luyện ngữ pháp', '#/gpractice', 'sparkle'], ['Bài kiểm tra cuối chặng A1 · A2 · B1 · B2', '#/exam', 'test'], ['Từ điển', '#/words', 'list'], ['Tiến độ', '#/stats', 'chart'], ['Cài đặt', '#/settings', 'settings'],
   ['Tạo bộ từ mới', '#/new', 'plus'], ['Nhập danh sách từ', '#/import', 'upload']
 ];
 UI.palette = function (initial) {
@@ -407,7 +407,7 @@ UI.renderNav = function (name, arg) {
       '<span class="lbl">' + label + '</span><span class="lbl-s">' + short + '</span>' + (count ? '<span class="count' + (key === 'review' ? ' hot' : '') + '">' + count + '</span>' : '') + '</a>';
   }
   var h = item('home', 'home', 'Hôm nay', 'Hôm nay', '#/')
-    + item('course', 'map', 'Lộ trình Menschen', 'Lộ trình', '#/course/' + lastCourse)
+    + item('course', 'map', 'Lộ trình học', 'Lộ trình', '#/course/' + lastCourse)
     + item('review', 'repeat', 'Ôn tập', 'Ôn tập', '#/review', false, due > 999 ? '999+' : due)
     + item('practice', 'dumbbell', 'Luyện tập', 'Luyện', '#/practice')
     + item('grammar', 'book', 'Ngữ pháp', 'Ngữ pháp', '#/grammar')

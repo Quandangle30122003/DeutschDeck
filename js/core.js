@@ -64,9 +64,12 @@ function meanings(vi) {
   return stripParens(vi).split(/[,;]/).map(function (m) { return U.plain(m); }).filter(Boolean);
 }
 function inferType(de, extra) {
-  if (ART_RE.test(de)) return 'noun';
   var parts = extra ? extra.split(',') : [];
-  if (parts.length === 3 && (/^[a-zäöüß]/.test(de) || /^sich /.test(de))) return 'verb';
+  /* 3 dạng mà dạng cuối là "hat …/ist …" → cụm động từ, kể cả khi mở đầu bằng
+     der/die/das ("die Daumen drücken") hay chữ hoa ("Haare auf den Zähnen haben") */
+  var verbForms = parts.length === 3 && /^(hat|ist)\s/.test(parts[2].trim());
+  if (ART_RE.test(de) && !verbForms) return 'noun';
+  if (parts.length === 3 && (verbForms || /^[a-zäöüß]/.test(de) || /^sich /.test(de))) return 'verb';
   if (/\s/.test(de) || /[!?.]$/.test(de)) return 'phrase';
   return 'word';
 }
@@ -141,14 +144,25 @@ function assignId(card) {
 }
 
 /* ----------------------------------------------------------- xây bộ dữ liệu */
-DD.levels = ['A1', 'A2', 'B1'];
+DD.levels = ['A1', 'A2', 'B1', 'B2'];
+/* book: giáo trình mà Lektion bám theo. Menschen (Hueber) dừng ở B1; cấp B2
+   theo bộ tiếp nối của cùng nhà xuất bản: Sicher! aktuell B2 (12 Lektion,
+   tập B2.1 = L1–6, B2.2 = L7–12). */
 DD.levelInfo = {
-  A1: { name: 'A1', label: 'Sơ cấp 1', color: 'var(--lv-a1)' },
-  A2: { name: 'A2', label: 'Sơ cấp 2', color: 'var(--lv-a2)' },
-  B1: { name: 'B1', label: 'Trung cấp', color: 'var(--lv-b1)' },
+  A1: { name: 'A1', label: 'Sơ cấp 1', color: 'var(--lv-a1)', book: 'Menschen' },
+  A2: { name: 'A2', label: 'Sơ cấp 2', color: 'var(--lv-a2)', book: 'Menschen' },
+  B1: { name: 'B1', label: 'Trung cấp', color: 'var(--lv-b1)', book: 'Menschen' },
+  B2: { name: 'B2', label: 'Trung cấp cao', color: 'var(--lv-b2)', book: 'Sicher!' },
   X:  { name: 'Chủ đề', label: 'Bộ chủ đề', color: 'var(--lv-x)' },
   ME: { name: 'Của tôi', label: 'Bộ tự tạo', color: 'var(--lv-me)' }
 };
+/* "Menschen A1", "Sicher! B2" */
+DD.levelTitle = function (lv) { var i = DD.levelInfo[lv]; return i && i.book ? i.book + ' ' + lv : (i ? i.name : lv); };
+/* nhóm Lektion: "Modul 3" (Menschen) · "Tập B2.1" (Sicher!) */
+DD.groupLabel = function (lv, m) { return lv === 'B2' ? 'Tập B2.' + m : 'Modul ' + m; };
+/* các cấp có từ đầu: Lektion của các cấp thêm về sau được xếp SAU bộ chủ đề
+   và bộ tự tạo, để mã thẻ (id) cũ không bị xê dịch → tiến độ cũ giữ nguyên */
+var FIRST_LEVELS = { A1: 1, A2: 1, B1: 1 };
 DD.decks = [];        // mọi bộ: lesson | extra | custom
 DD.deckById = {};
 DD.cardIndex = {};    // id -> { card, decks:[deckId] }
@@ -172,15 +186,18 @@ function addDeck(d) {
 
 DD.build = function () {
   registry = {}; canon = {}; DD.decks = []; DD.deckById = {}; DD.cardIndex = {};
-  // 1. Lektion theo giáo trình
-  var order = { A1: 0, A2: 1, B1: 2 };
-  DD.rawLessons.slice().sort(function (a, b) { return (order[a.level] - order[b.level]) || (a.n - b.n); }).forEach(function (L) {
+  // 1. Lektion theo giáo trình (A1 → B1)
+  var lessons = DD.rawLessons.slice().sort(function (a, b) {
+    return (DD.levels.indexOf(a.level) - DD.levels.indexOf(b.level)) || (a.n - b.n);
+  });
+  function addLesson(L) {
     var cards = String(L.words || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean).map(parseLine).filter(Boolean);
     addDeck({
       id: L.level.toLowerCase() + '-l' + U.pad(L.n), kind: 'lesson', level: L.level, book: L.book, n: L.n, modul: L.m,
       title: L.title, topic: L.topic || '', grammar: L.grammar || [], cards: cards
     });
-  });
+  }
+  lessons.filter(function (L) { return FIRST_LEVELS[L.level]; }).forEach(addLesson);
   // 2. Bộ chủ đề kiểu cũ (data/extra) + file "Xuất file" người dùng tự thêm
   (window.GermanData.decks || []).forEach(function (d) {
     var id = d.id || ('x-' + U.slugKey(d.title));
@@ -196,6 +213,13 @@ DD.build = function () {
       description: d.description || '', cards: (d.cards || []).map(function (c) {
         return c.extra != null || c.ex != null ? makeCard({ de: c.de, vi: c.vi, extra: c.extra || '', ex: c.ex || c.example || '', exVi: c.exVi || c.exampleVi || '' }) : legacyCard(c);
       }) });
+  });
+  // 4. Lektion của các cấp thêm sau (B2): sau cùng để không đổi mã thẻ cũ
+  lessons.filter(function (L) { return !FIRST_LEVELS[L.level]; }).forEach(addLesson);
+  // giữ thứ tự hiển thị: Lektion theo cấp độ trước, rồi bộ chủ đề, bộ tự tạo
+  var rank = { lesson: 0, extra: 1, custom: 2 };
+  DD.decks.sort(function (a, b) {
+    return (rank[a.kind] - rank[b.kind]) || (a.kind === 'lesson' ? (DD.levels.indexOf(a.level) - DD.levels.indexOf(b.level)) || (a.n - b.n) : 0);
   });
   DD.grammarById = {};
   DD.grammar.forEach(function (g, i) {
@@ -421,8 +445,8 @@ DD.getPool = function (id) {
     return { id: id, title: 'Từ hay sai', cards: hard, virtual: true };
   }
   if (id === '__all') return { id: id, title: 'Tất cả từ vựng', cards: all, virtual: true };
-  var m = /^level-(A1|A2|B1)$/.exec(id);
-  if (m) return { id: id, title: 'Toàn bộ ' + m[1], cards: DD.cardsOfLevel(m[1]), virtual: true, level: m[1] };
+  var m = /^level-(\w+)$/.exec(id);
+  if (m && DD.levels.indexOf(m[1]) > -1) return { id: id, title: 'Toàn bộ ' + m[1], cards: DD.cardsOfLevel(m[1]), virtual: true, level: m[1] };
   if (/^mix:/.test(id)) {
     var ids = id.slice(4).split(','), seen = {}, out = [], titles = [];
     ids.forEach(function (x) { var p = DD.getPool(x); if (!p) return; titles.push(p.title); p.cards.forEach(function (c) { if (!seen[c.id]) { seen[c.id] = 1; out.push(c); } }); });
