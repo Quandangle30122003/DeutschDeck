@@ -87,9 +87,9 @@ UI.table = function (t) {
 UI.word = function (card) {
   /* từ tiếng Đức, tô màu mạo từ theo giống */
   if (card.type === 'noun' && card.article) {
-    return '<span class="g-' + card.article + '">' + esc(card.article) + '</span> ' + esc(card.bare);
+    return '<span class="dw" lang="de"><span class="g-' + card.article + '">' + esc(card.article) + '</span> ' + esc(card.bare) + '</span>';
   }
-  return esc(card.de);
+  return '<span class="dw" lang="de">' + esc(card.de) + '</span>';
 };
 UI.pluralText = function (card) {
   if (card.type !== 'noun' || !card.plural) return '';
@@ -170,7 +170,7 @@ DD.toast = UI.toast = function (msg) {
 UI.confetti = function () {
   if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
   var box = document.createElement('div'); box.className = 'confetti';
-  var cols = ['#3451d1', '#e9a800', '#16834a', '#d63a3a', '#7b4ce6', '#0f9488'];
+  var cols = ['var(--accent)', 'var(--marker)', 'var(--good)', 'var(--bad)', 'var(--lv-b1)', 'var(--lv-a1)'];
   for (var i = 0; i < 70; i++) {
     var p = document.createElement('i');
     p.style.left = Math.random() * 100 + 'vw';
@@ -444,6 +444,7 @@ var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') :
 UI.isDark = function () { return S.settings.theme === 'dark' || (S.settings.theme === 'auto' && !!(mq && mq.matches)); };
 UI.applyTheme = function () {
   document.documentElement.setAttribute('data-theme', UI.isDark() ? 'dark' : 'light');
+  var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', UI.isDark() ? '#18211e' : '#ffffff');
   var b = document.getElementById('themeBtn'); if (b) b.innerHTML = ic(UI.isDark() ? 'sun' : 'moon');
   document.body.classList.toggle('nocolor', !S.settings.genderColors);
 };

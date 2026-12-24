@@ -38,7 +38,7 @@ V.home = function () {
   var today = DD.todayCount(), goal = S.settings.goal || 30, streak = DD.streak();
   var due = st.due, cont = lastLesson(), next = nextLesson();
   var h = '<div class="page">';
-  h += '<div class="hello"><div><h1>' + greet + '</h1><p class="sub">' + greetVi + '. Mỗi ngày một chút – ôn đúng lúc sẽ nhớ lâu.</p></div>' +
+  h += '<div class="hello"><div><h1 class="greet"><span class="dw">' + greet + '</span></h1><p class="sub">' + greetVi + '. Mỗi ngày một chút, ôn đúng hẹn thì nhớ lâu.</p></div>' +
     (streak ? '<span class="streakpill">' + ic('flame', 'sm') + streak + ' ngày liên tiếp</span>' : '') + '</div>';
 
   // nhắc sao lưu
@@ -51,25 +51,10 @@ V.home = function () {
       '<button class="btn sm ghost" id="bkLater">Để sau</button></div></div>';
   }
 
-  // hero
-  h += '<div class="herogrid"><div class="hero">';
-  if (due) {
-    h += '<div class="eyebrow">Ôn tập theo lịch</div><h2>' + due + ' từ đang chờ bạn ôn lại</h2>' +
-      '<p>Ôn đúng lúc sắp quên giúp ghi nhớ lâu hơn nhiều. Chỉ mất vài phút.</p>' +
-      '<div class="row"><a class="btn lg" href="#/learn/__due">' + ic('repeat') + 'Bắt đầu ôn</a>' +
-      (next ? '<a class="btn lg glass" href="#/deck/' + enc(next.id) + '">' + ic('map') + 'Bài tiếp: ' + next.level + ' · L' + next.n + '</a>' : '') + '</div>';
-  } else if (next) {
-    var nst = DD.stats(next.cards);
-    h += '<div class="eyebrow">' + (nst.seenPct ? 'Học tiếp' : 'Bài tiếp theo') + ' · ' + DD.levelTitle(next.level) + ' · Lektion ' + next.n + '</div>' +
-      '<h2>' + esc(next.title) + '</h2><p>' + esc(next.topic) + ' · ' + next.cards.length + ' từ · đã học ' + nst.seenPct + '%</p>' +
-      '<div class="row"><a class="btn lg" href="#/learn/' + enc(next.id) + '">' + ic('target') + 'Học ngay</a>' +
-      '<a class="btn lg glass" href="#/deck/' + enc(next.id) + '">Xem bài</a></div>';
-  } else {
-    h += '<div class="eyebrow">Tuyệt vời</div><h2>Bạn đã đi hết lộ trình A1–B2!</h2><p>Hãy làm Quiz hoặc luyện der/die/das để giữ phong độ.</p>' +
-      '<div class="row"><a class="btn lg" href="#/quiz/__all">' + ic('quiz') + 'Làm Quiz</a></div>';
-  }
-  h += '</div>';
-  // mục tiêu ngày + tuần
+  // hộp thẻ Leitner: thẻ đã học nằm trong 5 ngăn theo khoảng cách ôn
+  h += kasten(due, next, st);
+
+  // mục tiêu hôm nay + học tiếp
   var week = '', d0 = new Date(); d0.setDate(d0.getDate() - 6);
   var wd = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
   for (var i = 0; i < 7; i++) {
@@ -78,46 +63,40 @@ V.home = function () {
     week += '<div><i class="' + (rec && rec.n ? 'on' : '') + (i === 6 ? ' today' : '') + '">' + (rec && rec.n ? ic('check', 'sm') : '') + '</i>' + wd[dd.getDay()] + '</div>';
   }
   var pct = Math.min(100, Math.round(today / goal * 100));
-  h += '<div class="card goalbox"><div class="top">' + UI.ring(pct, 86, today >= goal ? 'var(--good)' : 'var(--warn)', today + '<small style="font-size:11px;color:var(--muted);font-weight:600">/' + goal + '</small>', 11) +
-    '<div><b style="font-size:16px">Mục tiêu hôm nay</b><div class="muted small">' + (today >= goal ? 'Hoàn thành rồi – giỏi lắm! 🎉' : 'Còn ' + (goal - today) + ' lượt trả lời nữa') + '</div>' +
-    '<a class="small" href="#/settings">Đổi mục tiêu</a></div></div><div class="miniweek">' + week + '</div></div></div>';
-
-  // số liệu
-  h += '<div class="stats" style="margin-top:16px">' +
-    UI.statTile('check', 'green', st.done, 'Từ đã thuộc') +
-    UI.statTile('target', 'orange', st.learn, 'Đang học') +
-    UI.statTile('layers', 'grey', st.fresh, 'Chưa học') +
-    UI.statTile('star', '', DD.getPool('__star').cards.length, 'Từ gắn sao') + '</div>';
+  h += '<div class="homerow"><div class="card goalbox"><div class="top">' + UI.ring(pct, 76, today >= goal ? 'var(--good)' : 'var(--accent)', today + '<small>/' + goal + '</small>', 9) +
+    '<div><b>Mục tiêu hôm nay</b><div class="muted small">' + (today >= goal ? 'Đã đạt mục tiêu hôm nay.' : 'Còn ' + (goal - today) + ' lượt trả lời nữa') + '</div>' +
+    '<a class="small" href="#/settings">Đổi mục tiêu</a></div></div><div class="miniweek">' + week + '</div></div>';
+  var go = cont && DD.stats(cont.cards).pct < 100 ? cont : next;
+  if (go) {
+    var gst = DD.stats(go.cards);
+    h += '<a class="card continue" href="#/deck/' + enc(go.id) + '" style="--c:' + lvColor(go.level) + '">' +
+      UI.ring(gst.pct, 58, lvColor(go.level), null, 8) + '<div class="grow"><span class="muted small">' + (go === cont ? 'Học tiếp' : 'Bài tiếp theo') + ' · ' + esc(DD.poolLabel(go)) + '</span><b class="dw" lang="de">' + esc(go.title) + '</b>' +
+      '<span class="muted small">' + gst.done + '/' + gst.total + ' từ đã thuộc' + (gst.due ? ', ' + gst.due + ' cần ôn' : '') + '</span></div>' +
+      '<span class="btn soft sm">Mở bài' + ic('right', 'sm') + '</span></a>';
+  }
+  h += '</div>';
 
   // lộ trình theo cấp độ
-  h += '<div class="sechead"><div><h2>Lộ trình học</h2><p>Menschen A1–B1 và Sicher! B2 · từ vựng và ngữ pháp theo từng Lektion.</p></div><a class="btn ghost sm" href="#/course/' + (S.lastLevel || 'A1') + '">Mở lộ trình' + ic('right', 'sm') + '</a></div>';
+  h += '<div class="sechead"><div><h2>Lộ trình học</h2><p>Menschen A1–B1 và Sicher! B2, theo từng Lektion.</p></div><a class="btn ghost sm" href="#/course/' + (S.lastLevel || 'A1') + '">Mở lộ trình' + ic('right', 'sm') + '</a></div>';
   h += '<div class="lvcards">';
   DD.levels.forEach(function (lv) {
     var ls = DD.lessonsOf(lv), cs = DD.stats(DD.cardsOfLevel(lv));
     var doneL = ls.filter(function (d) { return DD.stats(d.cards).pct >= 80; }).length;
     h += '<a class="card lvcard" href="#/course/' + lv + '" style="--c:' + lvColor(lv) + '"><div class="row between"><span class="big">' + lv + '</span><span class="tag">' + ls.length + ' Lektion</span></div>' +
-      '<div><b>' + DD.levelTitle(lv) + '</b><div class="muted small">' + DD.levelInfo[lv].label + ' · ' + cs.total + ' từ · ' + DD.grammar.filter(function (g) { return g.level === lv; }).length + ' bài ngữ pháp</div></div>' +
+      '<div><b>' + DD.levelTitle(lv) + '</b><div class="muted small">' + DD.levelInfo[lv].label + ', ' + cs.total + ' từ, ' + DD.grammar.filter(function (g) { return g.level === lv; }).length + ' bài ngữ pháp</div></div>' +
       '<div class="bar thick"><i style="width:' + (cs.total ? cs.done / cs.total * 100 : 0) + '%"></i><i class="l" style="width:' + (cs.total ? cs.learn / cs.total * 100 : 0) + '%"></i></div>' +
       '<div class="meta"><span>' + cs.pct + '% đã thuộc</span><span>' + doneL + '/' + ls.length + ' bài xong</span></div></a>';
   });
   h += '</div>';
 
-  if (cont) {
-    var cst = DD.stats(cont.cards);
-    h += '<div class="sechead"><h2>Học tiếp</h2></div><a class="card continue" href="#/deck/' + enc(cont.id) + '">' +
-      UI.ring(cst.pct, 54, lvColor(cont.level), null, 12) + '<div class="grow"><span class="muted small">' + esc(DD.poolLabel(cont)) + '</span><b>' + esc(cont.title) + '</b>' +
-      '<span class="muted small">' + cst.done + '/' + cst.total + ' đã thuộc' + (cst.due ? ' · ' + cst.due + ' cần ôn' : '') + '</span></div>' +
-      '<span class="btn soft sm">Mở bài' + ic('right', 'sm') + '</span></a>';
-  }
-
   // luyện nhanh
   h += '<div class="sechead"><h2>Luyện nhanh</h2><a class="btn ghost sm" href="#/practice">Tất cả' + ic('right', 'sm') + '</a></div><div class="qgrid">' +
-    qtile('#/artikel', 'tag', 'der · die · das', 'Đoán giống danh từ, có chuỗi đúng liên tiếp', '#2f6fe0') +
-    qtile('#/verbs', 'verb', 'Động từ bất quy tắc', 'Luyện Perfekt và Präteritum', '#7b4ce6') +
-    qtile('#/quiz', 'quiz', 'Quiz tự luận', 'Chọn bài, gõ đáp án, kiểm tra từng câu', '#0f9488') +
-    qtile('#/listen/__all', 'ear', 'Nghe – viết', 'Nghe phát âm rồi gõ lại từ', '#c96f0a') +
-    qtile('#/gpractice', 'book', 'Luyện ngữ pháp', 'Từng câu một, ôn lại câu sai', '#d1477a') +
-    qtile('#/exam', 'test', 'Bài kiểm tra cuối chặng', 'Đề A1 → B2 có nghe, có giờ, chấm điểm', '#3451d1') + '</div>';
+    qtile('#/artikel', 'tag', 'der, die, das', 'Đoán giống danh từ, có chuỗi đúng liên tiếp', 'var(--lv-a2)') +
+    qtile('#/verbs', 'verb', 'Động từ bất quy tắc', 'Luyện Perfekt và Präteritum', 'var(--lv-b1)') +
+    qtile('#/quiz', 'quiz', 'Quiz tự luận', 'Chọn bài, gõ đáp án, kiểm tra từng câu', 'var(--lv-a1)') +
+    qtile('#/listen/__all', 'ear', 'Nghe – viết', 'Nghe phát âm rồi gõ lại từ', 'var(--lv-x)') +
+    qtile('#/gpractice', 'book', 'Luyện ngữ pháp', 'Từng câu một, ôn lại câu sai', 'var(--lv-b2)') +
+    qtile('#/exam', 'test', 'Bài kiểm tra cuối chặng', 'Đề A1 đến B2 có nghe, có giờ, chấm điểm', 'var(--accent)') + '</div>';
   h += '</div>';
   UI.view.innerHTML = h;
   if (bkDays) {
@@ -125,6 +104,43 @@ V.home = function () {
     $('#bkLater').onclick = function () { DD.pwa.snoozeBackup(); $('#bkNote').remove(); };
   }
 };
+
+/* Hộp thẻ (Lernkartei): 5 ngăn theo khoảng cách ôn của hệ Leitner.
+   Hộp 0–1: ôn mỗi ngày · 2: 2 ngày · 3: 4 ngày · 4–5: 1–2 tuần · 6–7: 1–2 tháng */
+var KASTEN = [[0, 1, 'mỗi ngày'], [2, 2, 'sau 2 ngày'], [3, 3, 'sau 4 ngày'], [4, 5, 'sau 1–2 tuần'], [6, 7, 'sau 1–2 tháng']];
+function kasten(due, next, st) {
+  var box = KASTEN.map(function (k) { return { n: 0, due: 0, label: k[2] }; }), seen = 0;
+  Object.keys(DD.cardIndex).forEach(function (id) {
+    var p = S.cards[id]; if (!p || !p.last) return;
+    var b = Math.max(0, Math.min(7, p.box || 0)), k = 0;
+    for (var j = 0; j < KASTEN.length; j++) if (b >= KASTEN[j][0] && b <= KASTEN[j][1]) k = j;
+    box[k].n++; seen++;
+    if (DD.isDue(id)) box[k].due++;
+  });
+  var max = Math.max.apply(null, box.map(function (b) { return b.n; }).concat([1]));
+  var h = '<section class="card kasten' + (seen ? '' : ' is-empty') + '" aria-label="Hộp thẻ ôn tập"><div class="kk-head"><div><h2>Hộp thẻ của bạn</h2><p>';
+  if (!seen) h += 'Hộp còn trống. Học bài đầu tiên để bỏ những thẻ đầu tiên vào ngăn 1.';
+  else if (due) h += '<b>' + due + ' thẻ</b> đến hạn ôn hôm nay (nhãn đỏ). Trả lời đúng, thẻ chuyển sang ngăn bên phải; sai thì quay về ngăn 1.';
+  else h += 'Hôm nay không còn thẻ nào đến hạn. Trả lời đúng, thẻ chuyển sang ngăn bên phải; sai thì quay về ngăn 1.';
+  h += '</p></div>';
+  if (due) h += '<a class="btn primary lg" href="#/learn/__due">' + ic('repeat') + 'Ôn ' + due + ' thẻ</a>';
+  else if (next) h += '<a class="btn primary lg" href="#/learn/' + enc(next.id) + '">' + ic('target') + 'Học bài tiếp: ' + next.level + ', L' + next.n + '</a>';
+  else h += '<a class="btn primary lg" href="#/quiz/__all">' + ic('quiz') + 'Làm Quiz</a>';
+  h += '</div><div class="kk-row">';
+  box.forEach(function (b, i) {
+    /* số tấm thẻ vẽ ra tăng theo log của số thẻ: 1 thẻ → 1 tấm, nhiều nhất 9 tấm */
+    var sheets = b.n ? Math.max(1, Math.round(1 + 8 * Math.log(1 + b.n) / Math.log(1 + max))) : 0, cards = '';
+    for (var k = sheets - 1; k >= 0; k--) cards += '<i style="--k:' + k + ';--x:' + [0, 2, -1, 1, -2, 0, 1, -1, 2][k] + 'px"></i>';
+    h += '<a class="kk' + (b.due ? ' has-due' : '') + (b.n ? '' : ' empty') + '" href="#/review" style="--n:' + sheets + '" title="Ngăn ' + (i + 1) + ': ' + b.n + ' thẻ, ôn ' + b.label + (b.due ? ', ' + b.due + ' thẻ đến hạn' : '') + '">' +
+      '<span class="kk-cards">' + cards + '</span>' +
+      (b.due ? '<em class="kk-due"><span>' + b.due + '</span><span class="kk-due-l"> đến hạn</span></em>' : '') +
+      '<span class="kk-wall"><b>' + b.n + '</b><small>' + b.label + '</small></span></a>';
+  });
+  var star = DD.getPool('__star').cards.length;
+  h += '</div><div class="kk-foot"><span><b>' + st.fresh + '</b> thẻ mới chưa vào hộp</span><span><b>' + st.done + '</b> thẻ đã thuộc (ngăn 4–5)</span>' +
+    (star ? '<a href="#/deck/__star">' + ic('star', 'sm') + '<b>' + star + '</b> thẻ gắn sao</a>' : '') + '</div></section>';
+  return h;
+}
 function qtile(href, icon, title, text, color) {
   return '<a class="card qtile" href="' + href + '" style="--c:' + color + '"><span class="si">' + ic(icon) + '</span><span><b>' + title + '</b><small>' + text + '</small></span></a>';
 }
@@ -152,6 +168,7 @@ V.course = function (tab) {
       '<div class="grow"><b>' + DD.levelTitle(tab) + ' · ' + DD.levelInfo[tab].label + '</b><div class="bar thick" style="margin-top:8px"><i style="width:' + (cs.total ? cs.done / cs.total * 100 : 0) + '%"></i><i class="l" style="width:' + (cs.total ? cs.learn / cs.total * 100 : 0) + '%"></i></div>' +
       '<div class="legend"><span><i class="d done"></i>Đã thuộc<b>' + cs.done + '</b></span><span><i class="d learn"></i>Đang học<b>' + cs.learn + '</b></span><span><i class="d"></i>Chưa học<b>' + cs.fresh + '</b></span></div></div>' +
       '<div class="row"><a class="btn sm" href="#/quiz/level-' + tab + '">' + ic('quiz', 'sm') + 'Quiz ' + tab + '</a><a class="btn sm" href="#/grammar?lv=' + tab + '">' + ic('book', 'sm') + 'Ngữ pháp ' + tab + '</a><a class="btn sm" href="#/exam">' + ic('test', 'sm') + 'Kiểm tra ' + tab + '</a></div></div>';
+    if (tab === 'B2') h += '<div class="note" style="margin:-8px 0 26px">' + ic('info', 'sm') + '<span><b>Menschen</b> kết thúc ở B1. Cấp <b>B2</b> bám theo 12 Lektion của <b>Sicher! aktuell B2</b> – bộ tiếp nối của cùng nhà xuất bản Hueber (tập B2.1: L1–6, tập B2.2: L7–12). Từ vựng, câu ví dụ, bài ngữ pháp và đề kiểm tra do app tự biên soạn theo chủ đề từng bài, không chép từ sách.</span></div>';
     Object.keys(byM).sort(function (a, b) { return a - b; }).forEach(function (m) {
       var from = byM[m][0].n, to = byM[m][byM[m].length - 1].n;
       h += '<div class="modul"><div class="modhead">' + DD.groupLabel(tab, m) + ' · Lektion ' + from + '–' + to + '</div><div class="lessons">';
@@ -159,12 +176,11 @@ V.course = function (tab) {
         var st = DD.stats(d.cards);
         h += '<a class="card lesson" href="#/deck/' + enc(d.id) + '" style="--c:' + lvColor(tab) + '">' +
           '<span class="num">' + UI.ring(st.pct, 46, lvColor(tab), '', 10) + '<b>' + d.n + '</b></span>' +
-          '<span class="grow"><b class="t">' + esc(d.title) + '</b><small>' + esc(d.topic) + ' · ' + d.cards.length + ' từ' + (st.due ? ' · <span style="color:var(--accent)">' + st.due + ' cần ôn</span>' : '') + '</small></span>' +
+          '<span class="grow"><b class="t dw" lang="de">' + esc(d.title) + '</b><small>' + esc(d.topic) + ' · ' + d.cards.length + ' từ' + (st.due ? ' · <span style="color:var(--accent)">' + st.due + ' cần ôn</span>' : '') + '</small></span>' +
           (st.pct >= 80 ? '<span class="flag" title="Đã thuộc ≥ 80%">' + ic('check', 'sm') + '</span>' : '') + '</a>';
       });
       h += '</div></div>';
     });
-    if (tab === 'B2') h += '<div class="note" style="margin:-8px 0 22px">' + ic('info', 'sm') + '<span><b>Menschen</b> kết thúc ở B1. Cấp <b>B2</b> bám theo 12 Lektion của <b>Sicher! aktuell B2</b> – bộ tiếp nối của cùng nhà xuất bản Hueber (tập B2.1: L1–6, tập B2.2: L7–12). Từ vựng, câu ví dụ, bài ngữ pháp và đề kiểm tra do app tự biên soạn theo chủ đề từng bài, không chép từ sách.</span></div>';
     var exs = (DD.examList ? DD.examList() : []).filter(function (x) { return x.level === tab; });
     if (exs.length) {
       h += '<div class="modul"><div class="modhead">Kết thúc chặng ' + tab + '</div><div class="lessons">' + exs.map(function (x) {
@@ -193,15 +209,15 @@ V.course = function (tab) {
 
 /* =============================================================== BÀI HỌC */
 var MODES = [
-  ['learn', 'target', 'Học', 'Trắc nghiệm → tự viết', '#3451d1', true],
-  ['flash', 'cards', 'Lật thẻ', 'Xem hai mặt, tự đánh giá', '#0f9488'],
-  ['write', 'pen', 'Viết', 'Gõ từ tiếng Đức', '#c96f0a'],
-  ['listen', 'ear', 'Nghe – viết', 'Nghe phát âm, gõ lại', '#d1477a'],
-  ['match', 'grid', 'Ghép thẻ', 'Thi tính thời gian', '#16834a'],
-  ['artikel', 'tag', 'der/die/das', 'Luyện giống danh từ', '#2f6fe0'],
-  ['verbs', 'verb', 'Động từ', 'Perfekt & Präteritum', '#7b4ce6'],
-  ['test', 'test', 'Kiểm tra', 'Bài thi có điểm', '#d63a3a'],
-  ['quiz', 'quiz', 'Quiz', 'Tự luận, có gợi ý', '#5b6cf0']
+  ['learn', 'target', 'Học', 'Trắc nghiệm → tự viết', 'var(--accent)', true],
+  ['flash', 'cards', 'Lật thẻ', 'Xem hai mặt, tự đánh giá', 'var(--lv-a1)'],
+  ['write', 'pen', 'Viết', 'Gõ từ tiếng Đức', 'var(--lv-x)'],
+  ['listen', 'ear', 'Nghe – viết', 'Nghe phát âm, gõ lại', 'var(--lv-b2)'],
+  ['match', 'grid', 'Ghép thẻ', 'Thi tính thời gian', 'var(--good)'],
+  ['artikel', 'tag', 'der/die/das', 'Luyện giống danh từ', 'var(--lv-a2)'],
+  ['verbs', 'verb', 'Động từ', 'Perfekt & Präteritum', 'var(--lv-b1)'],
+  ['test', 'test', 'Kiểm tra', 'Bài thi có điểm', 'var(--bad)'],
+  ['quiz', 'quiz', 'Quiz', 'Tự luận, có gợi ý', 'var(--lv-me)']
 ];
 V.deck = function (id) {
   var d = DD.getPool(id);
@@ -212,7 +228,7 @@ V.deck = function (id) {
   var h = '<div class="page">' + back + '<div class="deckhead"><div class="grow">' +
     '<div class="deckmeta">' + (d.kind === 'lesson' ? UI.lvTag(d.level, DD.levelTitle(d.level)) + '<span class="tag">' + DD.groupLabel(d.level, d.modul) + ' · Lektion ' + d.n + '</span>' : '<span class="tag">' + esc(DD.poolLabel(d)) + '</span>') +
     (d.topic ? '<span class="tag">' + esc(d.topic) + '</span>' : '') + '<span class="tag">' + st.total + ' thẻ</span></div>' +
-    '<h1>' + esc(d.title) + '</h1>' + (d.description ? '<p class="sub" style="margin:0">' + esc(d.description) + '</p>' : '') + '</div>' +
+    '<h1' + (d.kind === 'lesson' ? ' class="dw dtitle" lang="de"' : '') + '>' + esc(d.title) + '</h1>' + (d.description ? '<p class="sub" style="margin:0">' + esc(d.description) + '</p>' : '') + '</div>' +
     (d.kind === 'custom' ? '<div class="row"><a class="btn sm" href="#/edit/' + enc(d.id) + '">' + ic('edit', 'sm') + 'Sửa</a><button class="btn sm" id="expBtn">' + ic('download', 'sm') + 'Xuất file</button></div>' : '') +
     (d.kind === 'lesson' ? navLessons(d) : '') + '</div>';
 
@@ -273,7 +289,7 @@ V.deck = function (id) {
     box.innerHTML = list.map(function (c) {
       var p = DD.prog(c.id), s = DD.status(c.id), g = UI.grammarLine(c);
       return '<div class="term" data-id="' + esc(c.id) + '"><div><div class="de">' + UI.word(c) + '</div>' + (g ? '<div class="ex">' + esc(g) + '</div>' : '') + '</div>' +
-        '<div class="vi">' + esc(c.vi) + (c.ex ? '<div class="ex">' + esc(c.ex) + '</div>' : '') + '</div>' +
+        '<div class="vi">' + esc(c.vi) + (c.ex ? '<div class="ex dex" lang="de">' + esc(c.ex) + '</div>' : '') + '</div>' +
         '<div class="acts">' + (DD.isDue(c.id) ? '<span class="badge due">Cần ôn</span>' : s === 'done' ? '<span class="badge done">Đã thuộc</span>' : s === 'learn' ? '<span class="badge learn">Đang học</span>' : '') +
         '<button class="iconbtn sm" data-say title="Nghe">' + ic('volume') + '</button>' +
         '<button class="iconbtn sm' + (p.star ? ' on' : '') + '" data-star title="Gắn sao">' + ic('star') + '</button></div></div>';
@@ -339,11 +355,11 @@ V.review = function () {
     return '<div><b>' + (n || '') + '</b><i style="height:' + Math.max(3, n / max * 100) + '%;' + (i ? 'opacity:.55' : '') + '"></i>' + (i ? wd[dd.getDay()] : 'Nay') + '</div>';
   }).join('') + '</div></div></div>';
   h += '<div class="sechead"><h2>Bộ ôn riêng</h2></div><div class="qgrid">' +
-    qtile('#/deck/__star', 'star', 'Từ gắn sao (' + star.length + ')', 'Những từ bạn đã đánh dấu', '#e9a800') +
-    qtile('#/deck/__hard', 'target', 'Từ hay sai (' + hard.length + ')', 'Tối đa 60 từ bạn sai nhiều nhất', '#d63a3a') +
-    qtile('#/quiz/__due', 'quiz', 'Quiz thẻ đến hạn', 'Ôn bằng cách gõ đáp án', '#0f9488') +
-    qtile('#/match/__hard', 'grid', 'Ghép thẻ từ hay sai', 'Ôn nhanh dạng trò chơi', '#16834a') +
-    qtile('#/gpractice/wrong', 'book', 'Câu ngữ pháp hay sai (' + DD.gWrongItems().length + ')', 'Làm lại các câu ngữ pháp từng sai', '#7b4ce6') + '</div></div>';
+    qtile('#/deck/__star', 'star', 'Từ gắn sao (' + star.length + ')', 'Những từ bạn đã đánh dấu', 'var(--star)') +
+    qtile('#/deck/__hard', 'target', 'Từ hay sai (' + hard.length + ')', 'Tối đa 60 từ bạn sai nhiều nhất', 'var(--bad)') +
+    qtile('#/quiz/__due', 'quiz', 'Quiz thẻ đến hạn', 'Ôn bằng cách gõ đáp án', 'var(--lv-a1)') +
+    qtile('#/match/__hard', 'grid', 'Ghép thẻ từ hay sai', 'Ôn nhanh dạng trò chơi', 'var(--good)') +
+    qtile('#/gpractice/wrong', 'book', 'Câu ngữ pháp hay sai (' + DD.gWrongItems().length + ')', 'Làm lại các câu ngữ pháp từng sai', 'var(--lv-b1)') + '</div></div>';
   UI.view.innerHTML = h;
 };
 
@@ -351,13 +367,13 @@ V.review = function () {
 V.practice = function () {
   var h = '<div class="page"><h1>Luyện tập</h1><p class="sub">Chọn kiểu luyện. Mỗi kiểu đều cho phép chọn nguồn từ: một Lektion, cả cấp độ, hoặc từ đang ôn.</p>';
   h += '<div class="qgrid">' +
-    qtile('#/quiz', 'quiz', 'Quiz tự luận', 'Chọn nhiều bài, gõ đáp án, gợi ý từng chữ', '#0f9488') +
-    qtile('#/gpractice', 'book', 'Luyện ngữ pháp', 'Câu viết sẵn + câu tự sinh, ôn câu sai', '#d1477a') +
-    qtile('#/artikel', 'tag', 'der · die · das', 'Luyện giống danh từ với chuỗi điểm', '#2f6fe0') +
-    qtile('#/verbs', 'verb', 'Động từ bất quy tắc', 'Gõ dạng Perfekt / Präteritum', '#7b4ce6') +
-    (DD.tts.ok ? qtile('#/listen/__all', 'ear', 'Nghe – viết', 'Chép chính tả từ nghe được', '#d1477a') : '') +
-    qtile('#/match/__all', 'grid', 'Ghép thẻ ngẫu nhiên', '6 cặp Đức – Việt, tính giờ', '#16834a') +
-    qtile('#/flash/__all', 'shuffle', 'Lật thẻ ngẫu nhiên', 'Toàn bộ từ vựng, trộn ngẫu nhiên', '#c96f0a') + '</div>';
+    qtile('#/quiz', 'quiz', 'Quiz tự luận', 'Chọn nhiều bài, gõ đáp án, gợi ý từng chữ', 'var(--lv-a1)') +
+    qtile('#/gpractice', 'book', 'Luyện ngữ pháp', 'Câu viết sẵn + câu tự sinh, ôn câu sai', 'var(--lv-b2)') +
+    qtile('#/artikel', 'tag', 'der · die · das', 'Luyện giống danh từ với chuỗi điểm', 'var(--lv-a2)') +
+    qtile('#/verbs', 'verb', 'Động từ bất quy tắc', 'Gõ dạng Perfekt / Präteritum', 'var(--lv-b1)') +
+    (DD.tts.ok ? qtile('#/listen/__all', 'ear', 'Nghe – viết', 'Chép chính tả từ nghe được', 'var(--lv-b2)') : '') +
+    qtile('#/match/__all', 'grid', 'Ghép thẻ ngẫu nhiên', '6 cặp Đức – Việt, tính giờ', 'var(--good)') +
+    qtile('#/flash/__all', 'shuffle', 'Lật thẻ ngẫu nhiên', 'Toàn bộ từ vựng, trộn ngẫu nhiên', 'var(--lv-x)') + '</div>';
   h += '<div class="sechead"><div><h2>Luyện theo cấp độ</h2><p>Gộp toàn bộ từ của một cấp độ.</p></div></div><div class="lvcards">';
   DD.levels.forEach(function (lv) {
     var n = DD.cardsOfLevel(lv).length;

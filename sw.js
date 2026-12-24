@@ -9,7 +9,7 @@
    • Service worker KHÔNG đụng tới tiến độ học (nằm trong localStorage).
    ========================================================================= */
 'use strict';
-var CACHE = 'deutschdeck-app-v1';
+var CACHE = 'deutschdeck-app-v2';
 var TIMEOUT = 4000;
 var BASE_FILES = ['./', './index.html', './manifest.webmanifest',
   './icons/icon-192.png', './icons/icon-512.png', './icons/maskable-192.png',
@@ -34,6 +34,10 @@ self.addEventListener('install', function (event) {
     try {
       var res = await fetch('./index.html', { cache: 'no-cache' });
       files = files.concat(filesFromIndex(await res.clone().text()));
+      /* phông chữ được khai báo trong css/app.css (url(../fonts/…)) */
+      var css = await (await fetch('./css/app.css', { cache: 'no-cache' })).text();
+      var re = /url\((?:["']?)\.\.\/(fonts\/[^)"']+)/g, m;
+      while ((m = re.exec(css))) files.push('./' + m[1]);
     } catch (e) { /* mất mạng lúc cài: vẫn lưu được phần còn lại khi dùng */ }
     files = files.filter(function (f, i) { return files.indexOf(f) === i; });
     await Promise.all(files.map(function (f) {

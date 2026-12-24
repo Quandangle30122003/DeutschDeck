@@ -1,4 +1,4 @@
-# DeutschDeck – học tiếng Đức theo lộ trình Menschen A1 → B1
+# DeutschDeck – học tiếng Đức A1 → B2 (Menschen A1–B1, Sicher! B2)
 
 Web chạy hoàn toàn offline: nhấp đôi `index.html` là dùng được (không cần server, không cần internet).
 Bản online (cài được lên điện thoại như app): **https://quandangle30122003.github.io/DeutschDeck/**
@@ -6,11 +6,18 @@ Tiến độ lưu trong `localStorage` của trình duyệt. Nhớ vào **Tiến
 
 ## Có gì bên trong
 
-- **72 Lektion** theo đúng thứ tự giáo trình *Menschen* A1, A2, B1 (8 Modul mỗi cấp), khoảng **1.700 từ**.
-  Mỗi từ có nghĩa tiếng Việt, số nhiều (danh từ) hoặc 3 dạng động từ, câu ví dụ và bản dịch.
-  Từ vựng và câu ví dụ được biên soạn riêng theo chủ đề từng bài, **không** chép danh sách từ của sách.
-- **46 bài ngữ pháp** A1–B1, có bảng tra, mẹo và **635 câu luyện viết sẵn** (trắc nghiệm, điền từ,
+- **84 Lektion**, khoảng **2.100 từ**:
+  - *Menschen* A1, A2, B1: 72 Lektion theo đúng thứ tự giáo trình (8 Modul mỗi cấp).
+  - **B2**: Menschen dừng ở B1, nên cấp B2 bám theo 12 Lektion của *Sicher! aktuell B2*, bộ tiếp nối của cùng
+    nhà xuất bản Hueber (tập B2.1 = L1–6, B2.2 = L7–12). Có 421 từ và thành ngữ mới, không lặp lại từ A1–B1.
+  - Mỗi từ có nghĩa tiếng Việt, số nhiều (danh từ) hoặc 3 dạng động từ, câu ví dụ và bản dịch.
+  - Từ vựng và câu ví dụ được biên soạn riêng theo chủ đề từng bài, **không** chép danh sách từ của sách.
+- **70 bài ngữ pháp** A1–B2, có bảng tra, mẹo và **945 câu luyện viết sẵn** (trắc nghiệm, điền từ,
   sắp xếp câu, đúng/sai). Mỗi Lektion liên kết tới các bài ngữ pháp liên quan và ngược lại.
+  - 24 bài B2: trật tự từ ở giữa câu, cấu tạo danh từ/tính từ, Zustandspassiv, nguyên nhân – hệ quả,
+    từ chỉ dẫn, quan hệ thời gian, lassen, Futur II và Modalverb nghĩa chủ quan, Konjunktiv I và II,
+    tính từ/danh từ đi với giới từ, wer/was/wo(r)-, câu so sánh, danh từ hóa, điều kiện, nhượng bộ,
+    Funktionsverbgefüge, thay thế bị động, đại từ bất định, phương thức, cụm phân từ mở rộng, đối lập.
 - **Luyện ngữ pháp** (`#/gpractice`): hỏi từng câu một, giải thích ngay, câu sai được hỏi lại trong lượt
   và lưu vào mục *Ôn câu sai*. Ngoài câu viết sẵn còn có **câu tự sinh không giới hạn** từ bảng ngữ pháp
   (chia động từ, đại từ, mạo từ…) và từ vựng của lộ trình (giống danh từ, Akkusativ/Dativ, đại từ sở hữu,
@@ -19,23 +26,29 @@ Tiến độ lưu trong `localStorage` của trình duyệt. Nhớ vào **Tiến
 - **Lưu bài đã làm:** mỗi câu bài tập ngữ pháp lưu lại câu trả lời lần gần nhất (`S.gq`), nên tải lại trang hay mở lại
   file vẫn thấy đúng bài đã làm; có nút *Làm lại câu này*, *Làm lại câu sai*, *Làm lại tất cả*. Lượt *Luyện ngữ pháp*
   đang dở được lưu sau mỗi câu (`localStorage['deutschdeck.gpsession']`) và hỏi *Làm tiếp* khi mở lại.
-- **Bài kiểm tra cuối chặng** (`#/exam`): 6 đề (2 đề mỗi cấp A1, A2, B1), mỗi đề có phần từ vựng, ngữ pháp,
+- **Bài kiểm tra cuối chặng** (`#/exam`): 8 đề (2 đề mỗi cấp A1, A2, B1, B2), mỗi đề có phần từ vựng, ngữ pháp,
   một bài đọc và **phần nghe** (3 đoạn: thông báo, tin nhắn thoại, hội thoại – đọc bằng giọng tiếng Đức của máy,
-  mỗi đoạn nghe tối đa 2 lần), 35–50 phút, có đồng hồ, bảng câu hỏi, đánh dấu câu, tự nộp khi hết giờ. Chấm điểm từng phần
+  mỗi đoạn nghe tối đa 2 lần), 35–60 phút, có đồng hồ, bảng câu hỏi, đánh dấu câu, tự nộp khi hết giờ. Chấm điểm từng phần
   (đạt từ 60%), xem lại từng câu với đáp án + giải thích tiếng Việt, gợi ý bài ngữ pháp cần ôn, lưu lịch sử điểm.
 - **9 chế độ học**: Học (trắc nghiệm → tự viết), Lật thẻ, Viết, Nghe – viết, Ghép thẻ, der/die/das,
   Động từ (Perfekt/Präteritum), Kiểm tra, Quiz.
-- **Ôn tập giãn cách**: 8 hộp, khoảng cách 0–1–2–4–8–16–32–64 ngày; dự báo số từ cần ôn 7 ngày tới.
+- **Ôn tập giãn cách** theo hộp thẻ Leitner: 8 hộp, khoảng cách 0–1–2–4–8–16–32–64 ngày; trang chủ vẽ hộp thẻ
+  với 5 ngăn (số thẻ từng ngăn, nhãn đỏ là thẻ đến hạn); dự báo số từ cần ôn 7 ngày tới.
 - **Tìm nhanh** (`Ctrl K` hoặc `/`): tìm từ Đức/Việt (gõ không dấu cũng được), Lektion, bài ngữ pháp.
 - **Từ điển**: lọc theo cấp độ, loại từ, trạng thái; tạo Quiz từ kết quả lọc.
 - **Tiến độ**: chuỗi ngày học, lịch hoạt động 12 tháng, tiến độ từng Lektion, sao lưu/khôi phục.
-- Bộ từ tự tạo, nhập danh sách (dán từ Excel), giao diện sáng/tối, tô màu der/die/das, dùng tốt trên điện thoại.
+- Bộ từ tự tạo, nhập danh sách (dán từ Excel), tô màu der/die/das, dùng tốt trên điện thoại.
+- **Giao diện "Lernkartei"**: giấy kẻ ô, thẻ học như tấm Karteikarte thật (lề đỏ, dòng kẻ xanh), mực Königsblau,
+  bút đỏ cho câu sai, bút dạ quang cho chữ quan trọng. Giao diện tối là bảng phấn xanh (chữ phấn trắng, nút phấn vàng).
+  Chữ tiếng Đức luôn in bằng **Vollkorn**, chữ tiếng Việt và giao diện bằng **Be Vietnam Pro** – nhìn là biết
+  dòng nào là tiếng Đức. Hai phông được đóng gói trong `fonts/` (giấy phép SIL OFL) nên chạy cả khi không có mạng.
 
 ## Cấu trúc thư mục
 
 ```
 index.html              khung trang, nạp CSS/JS/dữ liệu
-css/app.css             toàn bộ giao diện
+css/app.css             toàn bộ giao diện (màu, phông, bố cục; giao diện sáng và tối)
+fonts/                  phông Be Vietnam Pro và Vollkorn (woff2, tiếng Việt + Latin) và giấy phép
 js/core.js              dữ liệu, thẻ, lưu trữ, lịch ôn, chấm đáp án, phát âm
 js/ui.js                biểu tượng, thanh bên, tìm nhanh, hộp thoại, điều hướng
 js/views-main.js        trang: Hôm nay, Lộ trình, Bài học, Ôn tập, Ngữ pháp, Từ điển, Tiến độ, Cài đặt…
@@ -50,9 +63,10 @@ icons/                  icon app (PNG)
 data/menschen-a1.js     từ vựng Lektion 1–24 (A1)
 data/menschen-a2.js     từ vựng Lektion 1–24 (A2)
 data/menschen-b1.js     từ vựng Lektion 1–24 (B1)
-data/grammar-a1.js …    bài ngữ pháp theo cấp độ
+data/sicher-b2.js       từ vựng Lektion 1–12 (B2, theo chủ đề Sicher! aktuell B2)
+data/grammar-a1.js …    bài ngữ pháp theo cấp độ (B2: grammar-b2.js, grammar-b2-2.js)
 data/grammar-more-*.js  câu luyện bổ sung cho từng bài ngữ pháp
-data/exams-a1.js …      đề kiểm tra cuối chặng A1, A2, B1
+data/exams-a1.js …      đề kiểm tra cuối chặng A1, A2, B1, B2
 tools/check-exams.js    kiểm tra dữ liệu đề (node tools/check-exams.js)
 data/extra/             bộ chủ đề của phiên bản cũ + file "Xuất file" bạn tự thêm
 ```
@@ -104,7 +118,7 @@ Ba loại câu hỏi:
 | `tf` | Richtig / Falsch | `q`, `a: true` (Richtig) hoặc `false` (Falsch), `x` (nên trích nguyên văn câu trong bài đọc bằng „…“) |
 
 - **Phần nghe** dùng giọng đọc có sẵn của thiết bị (SpeechSynthesis): `v: 'f'` / `'m'` chọn giọng nữ/nam nếu máy có
-  hai giọng tiếng Đức, nếu chỉ có một giọng thì đổi cao độ. Đọc từng câu, chậm hơn ở A1 (0,85) → B1 (0,98).
+  hai giọng tiếng Đức, nếu chỉ có một giọng thì đổi cao độ. Đọc từng câu, chậm hơn ở A1 (0,85) → B2 (1,0).
   Nên viết số trước dấu chấm bằng chữ (*Gleis vier.*, không viết *Gleis 4.*) để máy không đọc thành số thứ tự.
   Lời thoại chỉ hiện khi xem lại sau khi nộp bài; nếu máy không có giọng tiếng Đức, người học có thể bấm
   *Hiện lời thoại* (kết quả sẽ ghi chú).
@@ -116,7 +130,7 @@ Ba loại câu hỏi:
 
 ## Thêm / sửa từ vựng
 
-Trong `data/menschen-*.js`, mỗi dòng của `words` là một thẻ, các cột cách nhau bằng ` | `:
+Trong `data/menschen-*.js` (A1–B1) và `data/sicher-b2.js` (B2), mỗi dòng của `words` là một thẻ, các cột cách nhau bằng ` | `:
 
 ```
 tiếng Đức | nghĩa tiếng Việt | dạng thêm | câu ví dụ | dịch câu ví dụ
@@ -128,7 +142,10 @@ heute | hôm nay | | Heute ist Montag. | Hôm nay là thứ Hai.
 - Danh từ: viết kèm mạo từ; *dạng thêm* = số nhiều không kèm mạo từ, `-` = không có số nhiều, `Pl.` = chỉ dùng số nhiều.
 - Động từ: *dạng thêm* = "ngôi er hiện tại, Präteritum, Perfekt" (3 phần cách nhau bằng dấu phẩy).
 - Nhiều nghĩa tiếng Việt cách nhau bằng dấu phẩy – đáp án nào cũng được tính đúng.
+- Cụm động từ/thành ngữ: viết 3 dạng của động từ chính (`die Daumen drücken | … | drückt, drückte, hat gedrückt`).
 - Cùng một từ tiếng Đức xuất hiện ở nhiều bài với nghĩa trùng nhau sẽ dùng chung tiến độ.
+- Lektion của các cấp thêm về sau (B2) được dựng sau bộ chủ đề và bộ tự tạo, nên thêm cấp mới không làm đổi
+  mã thẻ (và tiến độ) của các từ đã có.
 
 ## Thêm bài ngữ pháp
 

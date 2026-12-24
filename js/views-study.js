@@ -44,7 +44,7 @@ V.flash = function (id) {
       '<div class="hintlbl">Nhấn vào thẻ hoặc phím Space để lật</div></div>' +
       '<div class="face back"><div class="side">' + (frontDe ? 'Tiếng Việt' : 'Tiếng Đức') + '</div>' +
       '<div class="big">' + (frontDe ? esc(c.vi) : UI.word(c)) + '</div>' + (!frontDe && g ? '<div class="meta">' + esc(g) + '</div>' : '') +
-      (c.ex ? '<div class="ex">„' + esc(c.ex) + '“' + (c.exVi ? '<br><span class="muted">' + esc(c.exVi) + '</span>' : '') + '</div>' : '') +
+      (c.ex ? '<div class="ex"><span class="dex" lang="de">„' + esc(c.ex) + '“</span>' + (c.exVi ? '<span class="exvi">' + esc(c.exVi) + '</span>' : '') + '</div>' : '') +
       '<div class="hintlbl">' + (p.last ? 'Hộp ôn tập ' + p.box + ' / 7' : 'Thẻ mới') + '</div></div></div></div>' +
       '<div class="ctrlbar"><button class="roundbtn" id="prev" title="Thẻ trước (←)">' + ic('left') + '</button><span class="counter">' + (s.i + 1) + ' / ' + s.cards.length + '</span>' +
       '<button class="roundbtn" id="next" title="Thẻ sau (→)">' + ic('right') + '</button></div>' +
@@ -116,7 +116,7 @@ V.learn = function (id) {
       '<div class="qprompt" style="margin-bottom:12px">' + (useMC ? 'Chọn đáp án đúng' : d.side === 'de' ? 'Gõ từ tiếng Đức' + (card.type === 'noun' ? ' (kèm der/die/das)' : '') : 'Gõ nghĩa tiếng Việt (không dấu cũng được)') + '</div>';
     if (useMC) {
       var opts = U.shuffle([d.a].concat(DD.distractors(pool.cards, card, d.side, 3)));
-      h += '<div class="opts" id="opts">' + opts.map(function (o, i) { return '<button class="opt" data-v="' + esc(o) + '"><span class="k">' + (i + 1) + '</span><span>' + esc(o) + '</span></button>'; }).join('') + '</div>' +
+      h += '<div class="opts' + (d.side === 'de' ? ' de' : '') + '" id="opts">' + opts.map(function (o, i) { return '<button class="opt" data-v="' + esc(o) + '"><span class="k">' + (i + 1) + '</span><span>' + esc(o) + '</span></button>'; }).join('') + '</div>' +
         '<div class="row" style="margin-top:14px"><button class="btn ghost sm" id="idk">Không biết</button></div>';
     } else {
       h += '<input class="answerin" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nhập câu trả lời rồi nhấn Enter">' +
@@ -206,7 +206,7 @@ V.write = function (id) {
     UI.view.innerHTML = '<div class="page">' + UI.studyBar(pool, ic('pen') + 'Viết', 'Đúng <b style="color:var(--text)">' + s.right + '</b> / ' + s.cards.length) +
       '<div class="stage"><div class="pbar"><i style="width:' + (s.i / s.cards.length * 100) + '%"></i></div><div class="card qbox">' +
       '<div class="qhead"><span class="qprompt">Câu ' + (s.i + 1) + ' / ' + s.cards.length + '</span><button class="btn sm ghost" id="hint">' + ic('bulb', 'sm') + 'Gợi ý</button></div>' +
-      '<div class="qterm">' + esc(d.q) + '</div><div class="qz-hint" id="hintTxt"></div>' +
+      '<div class="qterm">' + (d.side === 'de' ? esc(d.q) : '<span class="dw" lang="de">' + esc(d.q) + '</span>') + '</div><div class="qz-hint" id="hintTxt"></div>' +
       '<div class="qprompt" style="margin:12px 0">' + (d.side === 'de' ? 'Viết bằng tiếng Đức' + (card.type === 'noun' ? ' (kèm mạo từ)' : '') : 'Viết nghĩa tiếng Việt') + '</div>' +
       '<input class="answerin" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ đáp án rồi nhấn Enter">' + (d.side === 'de' ? UI.umlautBar('ans') : '') +
       '<div class="row" style="margin-top:14px"><button class="btn primary" id="ok">Kiểm tra</button><button class="btn ghost" id="skip">Không biết</button></div><div id="fb"></div></div></div></div>';
@@ -400,11 +400,11 @@ V.test = function (id) {
   var h = '<div class="page">' + UI.studyBar(pool, ic('test') + 'Kiểm tra', N + ' câu · không giới hạn thời gian') + '<div class="stage"><div id="testres"></div>';
   qs.forEach(function (o, i) {
     h += '<div class="card ex-item" id="q' + i + '"><div class="q"><span class="qn">' + (i + 1) + '</span><div>';
-    if (o.kind === 'mc') h += (o.d.qlang === 'de' ? 'Chọn nghĩa đúng của ' : 'Chọn từ tiếng Đức của ') + '<b>' + esc(o.d.q) + '</b>';
+    if (o.kind === 'mc') h += (o.d.qlang === 'de' ? 'Chọn nghĩa đúng của <b class="dw" lang="de">' : 'Chọn từ tiếng Đức của <b>') + esc(o.d.q) + '</b>';
     if (o.kind === 'type') h += 'Viết bằng tiếng Đức' + (o.card.type === 'noun' ? ' (kèm mạo từ)' : '') + ': <b>' + esc(o.card.vi) + '</b>';
-    if (o.kind === 'tf') h += '<b>' + esc(o.card.de) + '</b> có nghĩa là „' + esc(o.shown) + '“ – đúng hay sai?';
+    if (o.kind === 'tf') h += '<b class="dw" lang="de">' + esc(o.card.de) + '</b> có nghĩa là „' + esc(o.shown) + '“ – đúng hay sai?';
     h += '</div></div>';
-    if (o.kind === 'mc') h += '<div class="opts">' + o.options.map(function (v) { return '<label class="opt"><input type="radio" name="q' + i + '" value="' + esc(v) + '"><span>' + esc(v) + '</span></label>'; }).join('') + '</div>';
+    if (o.kind === 'mc') h += '<div class="opts' + (o.d.side === 'de' ? ' de' : '') + '">' + o.options.map(function (v) { return '<label class="opt"><input type="radio" name="q' + i + '" value="' + esc(v) + '"><span>' + esc(v) + '</span></label>'; }).join('') + '</div>';
     else if (o.kind === 'type') h += '<input class="answerin" id="ti' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="VD: der Tisch">' + UI.umlautBar('ti' + i, true);
     else h += '<div class="opts"><label class="opt"><input type="radio" name="q' + i + '" value="true"><span>Đúng</span></label><label class="opt"><input type="radio" name="q' + i + '" value="false"><span>Sai</span></label></div>';
     h += '<div class="exp" id="e' + i + '"></div></div>';
@@ -673,7 +673,7 @@ function runArtikel(all, src) {
       '<div class="stage"><div class="pbar"><i style="width:' + (s.i / s.q.length * 100) + '%"></i></div>' +
       '<div class="row between" style="margin-bottom:12px"><span class="streakpill">' + ic('flame', 'sm') + 'Chuỗi ' + s.streak + '</span><span class="muted small">' + ic('trophy', 'sm') + ' Kỷ lục ' + s.best + ' · Câu ' + (s.i + 1) + '/' + s.q.length + '</span></div>' +
       '<div class="card qbox" style="text-align:center"><div class="qprompt">Chọn mạo từ đúng</div>' +
-      '<div class="qterm" style="margin:16px 0 6px;font-size:40px">' + esc(c.bare) + '</div><div class="muted" style="margin-bottom:24px">' + esc(c.vi) + '</div>' +
+      '<div class="qterm" style="margin:16px 0 6px"><span class="dw big" lang="de">' + esc(c.bare) + '</span></div><div class="muted" style="margin-bottom:24px">' + esc(c.vi) + '</div>' +
       '<div class="gbtns">' + G.map(function (g, i) { return '<button class="gbtn" style="--gc:' + g[2] + '" data-a="' + g[0] + '">' + g[0] + '<small>' + (i + 1) + ' · ' + g[1] + '</small></button>'; }).join('') + '</div>' +
       '<div id="fb" style="text-align:left"></div></div></div></div>';
     $$('.gbtn').forEach(function (b) { b.onclick = function () { answer(b.getAttribute('data-a')); }; });
@@ -739,7 +739,7 @@ function runVerbs(all, src, mode) {
     UI.view.innerHTML = '<div class="page">' + UI.studyBar(pool, ic('verb') + 'Động từ', 'Đúng <b style="color:var(--text)">' + s.right + '</b> / ' + q.length) +
       '<div class="stage"><div class="pbar"><i style="width:' + (s.i / q.length * 100) + '%"></i></div><div class="card qbox">' +
       '<div class="qhead"><span class="qprompt">Câu ' + (s.i + 1) + ' / ' + q.length + '</span><button class="iconbtn sm" id="spk" title="Nghe">' + ic('volume') + '</button></div>' +
-      '<div class="qterm" style="margin-bottom:4px">' + esc(c.de) + '</div><div class="muted" style="margin-bottom:22px">' + esc(c.vi) + (c.forms.er ? ' · hiện tại: er ' + esc(c.forms.er) : '') + '</div>' +
+      '<div class="qterm" style="margin-bottom:4px"><span class="dw" lang="de">' + esc(c.de) + '</span></div><div class="muted" style="margin-bottom:22px">' + esc(c.vi) + (c.forms.er ? ' · hiện tại: er ' + esc(c.forms.er) : '') + '</div>' +
       '<div class="qprompt" style="margin-bottom:10px">' + (it.f === 'perf' ? 'Perfekt (ngôi er): trợ động từ + Partizip II' : 'Präteritum (ngôi er)') + '</div>' +
       '<div class="qz-ans"><span class="btn" style="pointer-events:none;height:50px">er</span><input class="answerin" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (it.f === 'perf' ? 'hat … / ist …' : '…') + '"></div>' + UI.umlautBar('ans', true) +
       '<div class="row" style="margin-top:14px"><button class="btn primary" id="ok">Kiểm tra</button><button class="btn ghost" id="skip">Không biết</button></div><div id="fb"></div></div></div></div>';
