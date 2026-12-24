@@ -208,7 +208,7 @@ DD.addGrammar([
 },
 
 {
-  id: 'partizip', level: 'B1', lektion: ['B1-14'],
+  id: 'partizip', level: 'B1', lektion: ['B1-14', 'B2-2'],
   title: 'Phân từ dùng như tính từ (Partizip I & II)',
   summary: 'die lachenden Kinder (đang cười) · das geöffnete Fenster (đã được mở).',
   sections: [
@@ -228,7 +228,7 @@ DD.addGrammar([
 },
 
 {
-  id: 'zweiteilig', level: 'B1', lektion: ['B1-15', 'B1-18', 'B1-19'],
+  id: 'zweiteilig', level: 'B1', lektion: ['B1-15', 'B1-18', 'B1-19', 'B2-1'],
   title: 'Liên từ hai thành phần',
   summary: 'nicht nur … sondern auch, sowohl … als auch, weder … noch, entweder … oder, zwar … aber, je … desto.',
   sections: [
