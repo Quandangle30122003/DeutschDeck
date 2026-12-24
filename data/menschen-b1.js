@@ -239,7 +239,7 @@ die Studie | nghiên cứu | Studien | Eine neue Studie zeigt, dass Sport glück
 
 { n: 10, m: 4, title: 'Hätte ich das bloß anders gemacht!', topic: 'Sự cố & cơ hội bỏ lỡ', grammar: ['konj2-verg'], words: `
 die Gelegenheit | cơ hội | Gelegenheiten | Ich habe die Gelegenheit verpasst. | Tôi đã bỏ lỡ cơ hội.
-verpassen | bỏ lỡ | verpasst, verpasste, hat verpasst | Hätte ich den Zug bloß nicht verpasst! | Giá mà tôi đã không lỡ chuyến tàu!
+verpassen | bỏ lỡ, lỡ | verpasst, verpasste, hat verpasst | Hätte ich den Zug bloß nicht verpasst! | Giá mà tôi đã không lỡ chuyến tàu!
 die Panne | sự cố nhỏ | Pannen | Heute ist mir eine peinliche Panne passiert. | Hôm nay tôi gặp một sự cố ngượng ngùng.
 peinlich | ngượng ngùng, xấu hổ | | Das war mir sehr peinlich. | Chuyện đó làm tôi rất xấu hổ.
 das Missgeschick | rủi ro nhỏ, sơ suất | Missgeschicke | Jedem passiert mal ein Missgeschick. | Ai cũng có lúc gặp sơ suất.
@@ -304,7 +304,7 @@ trotz | mặc dù (+Genitiv) | | Trotz des Regens war der Ausflug schön. | Dù 
 während | trong suốt (+Genitiv) | | Während der Fahrt haben wir gesungen. | Trong suốt chuyến đi chúng tôi đã hát.
 wegen | vì (+Genitiv) | | Wegen des Wetters fällt das Fest aus. | Vì thời tiết, buổi lễ bị hủy.
 des Jahres | của năm | | Er ist der Mitarbeiter des Jahres. | Anh ấy là nhân viên của năm.
-der Kollegin | của đồng nghiệp nữ | | Das ist das Auto der Kollegin. | Đây là xe của đồng nghiệp nữ.
+die Kollegin | đồng nghiệp (nữ) | Kolleginnen | Das ist das Auto der Kollegin. | Đây là xe của nữ đồng nghiệp (Genitiv: der Kollegin).
 der Programmpunkt | mục trong chương trình | Programmpunkte | Der erste Programmpunkt ist eine Stadtführung. | Mục đầu tiên trong chương trình là tham quan thành phố.
 die Stimmung | bầu không khí | Stimmungen | Die Stimmung war super. | Bầu không khí thật tuyệt.
 sich unterhalten | trò chuyện | unterhält sich, unterhielt sich, hat sich unterhalten | Wir haben uns gut unterhalten. | Chúng tôi đã trò chuyện vui vẻ.
@@ -361,7 +361,7 @@ die Kenntnis | kiến thức | Kenntnisse | Ich möchte meine Kenntnisse vertief
 ` },
 
 { n: 15, m: 5, title: 'Schön, dass Sie da sind.', topic: 'Hồ sơ xin việc & phỏng vấn', grammar: ['zweiteilig'], words: `
-die Bewerbung | hồ sơ xin việc | Bewerbungen | Vielen Dank für Ihre Bewerbung. | Cảm ơn hồ sơ ứng tuyển của anh/chị.
+die Bewerbung | hồ sơ xin việc, đơn xin việc | Bewerbungen | Vielen Dank für Ihre Bewerbung. | Cảm ơn hồ sơ ứng tuyển của anh/chị.
 der Bewerber | ứng viên | Bewerber | Es gab über 100 Bewerber. | Có hơn 100 ứng viên.
 das Anschreiben | thư xin việc | Anschreiben | Das Anschreiben sollte kurz sein. | Thư xin việc nên ngắn gọn.
 der Lebenslauf | sơ yếu lý lịch | Lebensläufe | Ich habe meinen Lebenslauf aktualisiert. | Tôi đã cập nhật lý lịch.
@@ -376,7 +376,7 @@ die Teilzeit | bán thời gian | - | Sie arbeitet in Teilzeit. | Cô ấy làm 
 die Fremdsprachenkenntnisse | kiến thức ngoại ngữ | Pl. | Gute Fremdsprachenkenntnisse sind von Vorteil. | Giỏi ngoại ngữ là một lợi thế.
 die Motivation | động lực | Motivationen | Was ist Ihre Motivation? | Động lực của anh/chị là gì?
 überzeugen | thuyết phục | überzeugt, überzeugte, hat überzeugt | Sie hat im Gespräch überzeugt. | Cô ấy đã gây ấn tượng thuyết phục trong buổi phỏng vấn.
-die Zusage | lời nhận (tuyển) | Zusagen | Ich habe eine Zusage bekommen! | Tôi đã được nhận!
+die Zusage | sự nhận lời (được tuyển) | Zusagen | Ich habe eine Zusage bekommen! | Tôi đã được nhận!
 nicht nur ... sondern auch | không những ... mà còn | | Sie spricht nicht nur Englisch, sondern auch Spanisch. | Cô ấy không chỉ nói tiếng Anh mà còn tiếng Tây Ban Nha.
 sowohl ... als auch | cả ... lẫn | | Ich habe sowohl im Büro als auch im Lager gearbeitet. | Tôi đã làm cả ở văn phòng lẫn ở kho.
 die Arbeitsbedingungen | điều kiện làm việc | Pl. | Die Arbeitsbedingungen sind sehr gut. | Điều kiện làm việc rất tốt.
@@ -532,7 +532,7 @@ aufbauen | dựng lên | baut auf, baute auf, hat aufgebaut | Die Bühne wird am
 
 { n: 22, m: 8, title: 'In der BRD wurde die Demokratie eingeführt.', topic: 'Lịch sử', grammar: ['passiv-b1'], words: `
 die Geschichte | lịch sử | - | Ich interessiere mich für deutsche Geschichte. | Tôi quan tâm đến lịch sử nước Đức.
-historisch | thuộc về lịch sử | | Das ist ein historischer Tag. | Đây là một ngày lịch sử.
+historisch | (thuộc về) lịch sử | | Das ist ein historischer Tag. | Đây là một ngày lịch sử.
 das Jahrhundert | thế kỷ | Jahrhunderte | Im 20. Jahrhundert gab es zwei Weltkriege. | Thế kỷ 20 đã có hai cuộc thế chiến.
 der Krieg | chiến tranh | Kriege | Der Krieg endete 1945. | Chiến tranh kết thúc năm 1945.
 der Frieden | hòa bình | - | Wir wünschen uns Frieden. | Chúng ta mong ước hòa bình.
@@ -547,7 +547,7 @@ bauen | xây dựng | baut, baute, hat gebaut | Die Mauer wurde 1961 gebaut. | B
 zerstören | phá hủy | zerstört, zerstörte, hat zerstört | Die Stadt wurde im Krieg zerstört. | Thành phố bị phá hủy trong chiến tranh.
 wurde ... gebaut | đã được xây (bị động quá khứ) | | Das Schloss wurde im 18. Jahrhundert gebaut. | Lâu đài được xây vào thế kỷ 18.
 ist ... worden | đã được (bị động Perfekt) | | Das Gesetz ist geändert worden. | Luật đã được sửa đổi.
-die Epoche | thời đại | Epochen | Das war eine schwierige Epoche. | Đó là một thời kỳ khó khăn.
+die Epoche | thời đại, thời kỳ | Epochen | Das war eine schwierige Epoche. | Đó là một thời kỳ khó khăn.
 das Ereignis | sự kiện | Ereignisse | Das war ein wichtiges Ereignis. | Đó là một sự kiện quan trọng.
 die Flucht | cuộc chạy trốn, tị nạn | Fluchten | Viele Menschen versuchten die Flucht in den Westen. | Nhiều người đã tìm cách trốn sang phía Tây.
 die Grenze | biên giới | Grenzen | Die Grenze wurde 1989 geöffnet. | Biên giới được mở năm 1989.
@@ -595,7 +595,7 @@ die Überzeugung | niềm tin | Überzeugungen | Das ist meine feste Überzeugun
 damit | để (mục đích) | | Ich spare Geld, damit ich reisen kann. | Tôi tiết kiệm tiền để có thể đi du lịch.
 um ... zu | để mà | | Ich lerne Deutsch, um in Deutschland zu studieren. | Tôi học tiếng Đức để du học ở Đức.
 als ob | như thể | | Er tut so, als ob er alles wüsste. | Anh ấy làm như thể biết mọi thứ.
-die Gefahr | nguy cơ | Gefahren | Neue Technik bringt auch Gefahren. | Công nghệ mới cũng mang lại nguy cơ.
+die Gefahr | nguy cơ, mối nguy hiểm | Gefahren | Neue Technik bringt auch Gefahren. | Công nghệ mới cũng mang lại nguy cơ.
 die Lebensqualität | chất lượng cuộc sống | - | Die Lebensqualität soll steigen. | Chất lượng cuộc sống cần được nâng cao.
 die Stadt der Zukunft | thành phố tương lai | - | Die Stadt der Zukunft hat keine Autos. | Thành phố tương lai không có ô tô.
 virtuell | ảo | | Wir treffen uns in einem virtuellen Raum. | Chúng ta gặp nhau trong một không gian ảo.

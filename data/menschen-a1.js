@@ -55,7 +55,7 @@ die Ärztin | bác sĩ (nữ) | Ärztinnen | Meine Schwester ist Ärztin. | Ch�
 der Student | sinh viên (nam) | Studenten | Ich bin Student in Berlin. | Tôi là sinh viên ở Berlin.
 die Studentin | sinh viên (nữ) | Studentinnen | Sie ist Studentin. | Cô ấy là sinh viên.
 der Ingenieur | kỹ sư | Ingenieure | Er arbeitet als Ingenieur bei Siemens. | Anh ấy làm kỹ sư ở Siemens.
-der Kellner | người phục vụ bàn | Kellner | Der Kellner bringt den Kaffee. | Người phục vụ mang cà phê đến.
+der Kellner | người phục vụ (bàn) | Kellner | Der Kellner bringt den Kaffee. | Người phục vụ mang cà phê đến.
 der Verkäufer | người bán hàng | Verkäufer | Der Verkäufer ist freundlich. | Người bán hàng thân thiện.
 die Firma | công ty | Firmen | Ich arbeite bei einer Firma in München. | Tôi làm việc ở một công ty tại München.
 studieren | học đại học | studiert, studierte, hat studiert | Ich studiere Informatik. | Tôi học ngành tin học.
@@ -225,7 +225,7 @@ der Vormittag | buổi sáng (trước trưa) | Vormittage | Am Vormittag arbeit
 der Mittag | buổi trưa | Mittage | Am Mittag esse ich in der Kantine. | Buổi trưa tôi ăn ở căng-tin.
 der Nachmittag | buổi chiều | Nachmittage | Am Nachmittag habe ich frei. | Buổi chiều tôi rảnh.
 der Abend | buổi tối | Abende | Am Abend sehe ich fern. | Buổi tối tôi xem TV.
-die Nacht | ban đêm | Nächte | In der Nacht schlafe ich. | Ban đêm tôi ngủ.
+die Nacht | ban đêm, đêm | Nächte | In der Nacht schlafe ich. | Ban đêm tôi ngủ.
 der Montag | thứ Hai | Montage | Am Montag habe ich einen Termin. | Thứ Hai tôi có hẹn.
 der Dienstag | thứ Ba | Dienstage | Am Dienstag gehe ich schwimmen. | Thứ Ba tôi đi bơi.
 der Mittwoch | thứ Tư | Mittwoche | Am Mittwoch habe ich Kurs. | Thứ Tư tôi có lớp.
@@ -234,7 +234,7 @@ der Freitag | thứ Sáu | Freitage | Am Freitag gehen wir ins Kino. | Thứ Sá
 der Samstag | thứ Bảy | Samstage | Am Samstag schlafe ich lange. | Thứ Bảy tôi ngủ nướng.
 der Sonntag | Chủ nhật | Sonntage | Am Sonntag besuche ich meine Eltern. | Chủ nhật tôi thăm bố mẹ.
 das Wochenende | cuối tuần | Wochenenden | Schönes Wochenende! | Chúc cuối tuần vui vẻ!
-der Termin | cuộc hẹn | Termine | Ich habe um zehn einen Termin. | Tôi có hẹn lúc mười giờ.
+der Termin | cuộc hẹn, lịch hẹn | Termine | Ich habe um zehn einen Termin. | Tôi có hẹn lúc mười giờ.
 die Verabredung | cuộc hẹn (với bạn bè) | Verabredungen | Ich habe heute Abend eine Verabredung. | Tối nay tôi có hẹn.
 Zeit haben | có thời gian | | Hast du am Freitag Zeit? | Thứ Sáu bạn có rảnh không?
 leider | rất tiếc | | Leider habe ich keine Zeit. | Rất tiếc tôi không có thời gian.
@@ -317,7 +317,7 @@ sehen | nhìn thấy, xem | sieht, sah, hat gesehen | Ich habe einen Film gesehe
 lesen | đọc | liest, las, hat gelesen | Sie hat die Zeitung gelesen. | Cô ấy đã đọc báo.
 schreiben | viết | schreibt, schrieb, hat geschrieben | Ich habe dir eine Nachricht geschrieben. | Tôi đã nhắn tin cho bạn.
 schlafen | ngủ | schläft, schlief, hat geschlafen | Hast du gut geschlafen? | Bạn ngủ ngon không?
-telefonieren | gọi điện thoại | telefoniert, telefonierte, hat telefoniert | Ich habe mit meiner Mutter telefoniert. | Tôi đã nói chuyện điện thoại với mẹ.
+telefonieren | gọi điện (thoại) | telefoniert, telefonierte, hat telefoniert | Ich habe mit meiner Mutter telefoniert. | Tôi đã nói chuyện điện thoại với mẹ.
 aufräumen | dọn dẹp | räumt auf, räumte auf, hat aufgeräumt | Ich habe mein Zimmer aufgeräumt. | Tôi đã dọn phòng.
 putzen | lau chùi | putzt, putzte, hat geputzt | Wir haben die Küche geputzt. | Chúng tôi đã lau bếp.
 waschen | giặt, rửa | wäscht, wusch, hat gewaschen | Ich habe Wäsche gewaschen. | Tôi đã giặt quần áo.
@@ -350,7 +350,7 @@ vergessen | quên | vergisst, vergaß, hat vergessen | Ich habe den Termin verge
 verpassen | lỡ (chuyến xe) | verpasst, verpasste, hat verpasst | Ich habe den Bus verpasst. | Tôi đã lỡ chuyến xe buýt.
 der Unfall | tai nạn | Unfälle | Es gab einen Unfall auf der Straße. | Đã có một vụ tai nạn trên đường.
 die Polizei | cảnh sát | - | Die Polizei ist schon da. | Cảnh sát đã đến rồi.
-das Pech | sự xui xẻo | - | So ein Pech! | Xui thật!
+das Pech | (sự) xui xẻo | - | So ein Pech! | Xui thật!
 das Glück | may mắn; hạnh phúc | - | Zum Glück ist nichts passiert. | May là không có chuyện gì.
 die Verspätung | sự chậm trễ | Verspätungen | Der Zug hatte eine Stunde Verspätung. | Tàu đã trễ một tiếng.
 die Reise | chuyến đi | Reisen | Wie war die Reise? | Chuyến đi thế nào?
@@ -491,12 +491,12 @@ sich anmelden | đăng ký | meldet sich an, meldete sich an, hat sich angemelde
 bekommen | nhận được | bekommt, bekam, hat bekommen | Ich habe den Job bekommen! | Tôi đã nhận được công việc!
 schaffen | làm được, đạt được | schafft, schaffte, hat geschafft | Du schaffst das! | Bạn làm được mà!
 bestehen | thi đỗ | besteht, bestand, hat bestanden | Ich habe die Prüfung bestanden. | Tôi đã thi đỗ.
-der Führerschein | bằng lái xe | Führerscheine | Ich will den Führerschein machen. | Tôi muốn thi bằng lái xe.
+der Führerschein | bằng lái (xe) | Führerscheine | Ich will den Führerschein machen. | Tôi muốn thi bằng lái xe.
 die Weltreise | chuyến du lịch vòng quanh thế giới | Weltreisen | Nach dem Studium mache ich eine Weltreise. | Sau khi học xong tôi sẽ đi vòng quanh thế giới.
 mit | với, cùng với | | Ich fahre mit meiner Freundin. | Tôi đi với bạn gái.
 ohne | không có | | Ohne Fleiß kein Preis. | Không có công sức thì không có thành quả.
 berühmt | nổi tiếng | | Sie will berühmt werden. | Cô ấy muốn trở nên nổi tiếng.
-endlich | cuối cùng thì | | Endlich habe ich Urlaub! | Cuối cùng tôi cũng được nghỉ phép!
+endlich | cuối cùng (thì) | | Endlich habe ich Urlaub! | Cuối cùng tôi cũng được nghỉ phép!
 später | sau này | | Später will ich im Ausland arbeiten. | Sau này tôi muốn làm việc ở nước ngoài.
 ` },
 
@@ -554,7 +554,7 @@ das Foto | bức ảnh | Fotos | Auf dem Foto war ich zehn. | Trong bức ảnh 
 die Kindheit | thời thơ ấu | - | In meiner Kindheit war ich oft draußen. | Thời thơ ấu tôi thường ở ngoài trời.
 sich verändern | thay đổi | verändert sich, veränderte sich, hat sich verändert | Du hast dich gar nicht verändert! | Bạn chẳng thay đổi chút nào!
 ähnlich | giống | | Du siehst deinem Vater ähnlich. | Bạn trông giống bố.
-die Brille | kính mắt | Brillen | Früher hatte sie keine Brille. | Trước đây cô ấy không đeo kính.
+die Brille | cái kính (kính mắt) | Brillen | Früher hatte sie keine Brille. | Trước đây cô ấy không đeo kính.
 ` },
 
 { n: 20, m: 7, title: 'Komm sofort runter!', topic: 'Việc nhà & yêu cầu', grammar: ['imperativ'], words: `

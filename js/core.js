@@ -57,8 +57,11 @@ U.oldSlug = function (s) { return String(s || '').toLowerCase().replace(/[^a-z0-
 
 /* ----------------------------------------------------------- thẻ từ vựng */
 var ART_RE = /^(der|die|das)\s+(?:[a-zäöüß-]+\s+)?[A-ZÄÖÜ]/;
+/* các nghĩa của một thẻ: bỏ phần trong ngoặc trước khi tách theo dấu phẩy / chấm phẩy
+   ("nhớ (ai, cái gì)" là MỘT nghĩa: "nho") */
+function stripParens(s) { return String(s || '').replace(/\([^)]*\)/g, ' '); }
 function meanings(vi) {
-  return String(vi || '').split(/[,;]/).map(function (m) { return U.plain(m); }).filter(Boolean);
+  return stripParens(vi).split(/[,;]/).map(function (m) { return U.plain(m); }).filter(Boolean);
 }
 function inferType(de, extra) {
   if (ART_RE.test(de)) return 'noun';
@@ -299,6 +302,25 @@ DD.migrate = function () {
   return moved;
 };
 
+/* Gộp tiến độ khi dữ liệu thay đổi id thẻ (12/2026: gộp các từ trùng nghĩa giữa các bài,
+   sửa "der Kollegin" → "die Kollegin"). Chạy một lần; nếu cả hai id đều có tiến độ thì giữ
+   bản được ôn gần nhất. Ánh xạ áp dụng đồng thời (id cũ → id mới). */
+var ID_MOVES_1 = {"w:die-nacht~2": "w:die-nacht", "w:die-brille~2": "w:die-brille", "w:telefonieren~2": "w:telefonieren", "w:der-kellner~2": "w:der-kellner", "w:gesund~2": "w:gesund", "w:die-sendung~2": "w:die-sendung", "w:der-termin~2": "w:der-termin", "w:der-fuehrerschein~2": "w:der-fuehrerschein", "w:verpassen~2": "w:verpassen", "w:das-pech~2": "w:das-pech", "w:endlich~2": "w:endlich", "w:der-kollegin": "w:die-kollegin", "w:die-bewerbung~2": "w:die-bewerbung", "w:die-zusage~2": "w:die-zusage", "w:vermissen~2": "w:vermissen", "w:historisch~2": "w:historisch", "w:die-epoche~2": "w:die-epoche", "w:die-gefahr~2": "w:die-gefahr", "w:die-bewerbung~3": "w:die-bewerbung", "w:der-kellner~3": "w:der-kellner~2", "w:die-fahrkarte~2": "w:die-fahrkarte"};
+DD.applyIdMoves = function () {
+  if (S.idMoves >= 1) return 0;
+  var moved = 0, src = {};
+  Object.keys(ID_MOVES_1).forEach(function (k) { if (S.cards[k]) { src[k] = S.cards[k]; delete S.cards[k]; } });
+  Object.keys(src).forEach(function (k) {
+    var to = ID_MOVES_1[k], p = src[k], cur = S.cards[to];
+    if (!cur || (p.last || 0) > (cur.last || 0)) { S.cards[to] = Object.assign({}, p, { star: (p.star || (cur && cur.star)) ? 1 : 0 }); }
+    else if (p.star && !cur.star) cur.star = 1;
+    moved++;
+  });
+  S.idMoves = 1;
+  DD.save(true);
+  return moved;
+};
+
 /* ---------------------------------------------------------- lịch ôn tập
    Hệ thống "hộp" 0–7. Đúng → lên 1 hộp; sai → xuống (từ hộp ≥4 rơi về 2).
    Khoảng cách ôn theo hộp (ngày): */
@@ -424,7 +446,7 @@ DD.variants = function (card, side) {
   if (side === 'de') {
     return [card.de].concat(String(card.de).split(/\s*\/\s*/)).map(U.fold).filter(Boolean);
   }
-  var out = [card.vi].concat(String(card.vi).split(/[,;/]/));
+  var out = [card.vi].concat(stripParens(card.vi).split(/[,;/]/));
   return out.map(U.plain).filter(Boolean);
 };
 DD.check = function (input, card, side) {
@@ -434,14 +456,13 @@ DD.check = function (input, card, side) {
   for (var i = 0; i < vs.length; i++) {
     var g = vs[i];
     if (f === g) return true;
-    if (side === 'de') {
-      if (noArt(f) === noArt(g)) {
-        var fa = f.match(/^(der|die|das)\s/), ga = g.match(/^(der|die|das)\s/);
-        if (fa && ga && fa[1] !== ga[1]) continue;     // sai giống → sai
-        return true;
-      }
-    } else if (f.length >= 3 && (g.indexOf(f) === 0 && g.length - f.length <= 3)) {
-      return true;                                     // thiếu vài ký tự cuối tiếng Việt vẫn chấp nhận
+    /* tiếng Đức: mạo từ không bắt buộc, nhưng nếu gõ thì phải đúng giống.
+       Tiếng Việt: phải khớp một nghĩa (không cần dấu). KHÔNG chấp nhận chỉ gõ phần đầu,
+       vì bỏ dấu rồi thì "cha" sẽ trùng đầu "chào", "ban" trùng đầu "bang"… */
+    if (side === 'de' && noArt(f) === noArt(g)) {
+      var fa = f.match(/^(der|die|das)\s/), ga = g.match(/^(der|die|das)\s/);
+      if (fa && ga && fa[1] !== ga[1]) continue;       // sai giống → sai
+      return true;
     }
   }
   return false;

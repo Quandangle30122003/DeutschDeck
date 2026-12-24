@@ -17,6 +17,7 @@ if (!DD.rawLessons.length && !(window.GermanData.decks || []).length) {
 var migrated = 0;
 if (DD.needsMigration) { try { migrated = DD.migrate(); } catch (e) { if (window.console) console.error(e); } }
 DD.build();
+try { DD.applyIdMoves(); } catch (e) { if (window.console) console.error(e); }
 
 UI.applyTheme();
 document.getElementById('themeBtn').onclick = function () {

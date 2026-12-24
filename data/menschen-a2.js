@@ -140,7 +140,7 @@ die Öffnungszeiten | giờ mở cửa | Pl. | Wie sind die Öffnungszeiten? | G
 besichtigen | tham quan | besichtigt, besichtigte, hat besichtigt | Wir besichtigen heute das Schloss. | Hôm nay chúng tôi tham quan lâu đài.
 fotografieren | chụp ảnh | fotografiert, fotografierte, hat fotografiert | Darf man hier fotografieren? | Ở đây có được chụp ảnh không?
 berühmt | nổi tiếng | | Das ist der berühmte Kölner Dom. | Đây là nhà thờ lớn Köln nổi tiếng.
-historisch | mang tính lịch sử | | Das ist ein historisches Gebäude. | Đây là một tòa nhà lịch sử.
+historisch | (mang tính) lịch sử | | Das ist ein historisches Gebäude. | Đây là một tòa nhà lịch sử.
 das Gebäude | tòa nhà | Gebäude | Das Gebäude ist sehr hoch. | Tòa nhà rất cao.
 die Gruppe | nhóm, đoàn | Gruppen | Die Gruppe trifft sich vor dem Hotel. | Cả đoàn tập trung trước khách sạn.
 der Reiseführer | hướng dẫn viên; sách hướng dẫn du lịch | Reiseführer | Der Reiseführer erzählt viel über die Geschichte. | Hướng dẫn viên kể nhiều về lịch sử.
@@ -328,7 +328,7 @@ braten | rán, chiên | brät, briet, hat gebraten | Er brät das Fleisch in der
 backen | nướng (bánh) | backt, backte, hat gebacken | Am Wochenende backe ich Kuchen. | Cuối tuần tôi nướng bánh.
 wenn | khi, nếu | | Wenn ich Zeit habe, koche ich selbst. | Khi có thời gian, tôi tự nấu ăn.
 meist | thường thì, phần lớn | | Abends esse ich meist warm. | Buổi tối tôi thường ăn đồ nóng.
-gesund | lành mạnh | | Gemüse ist gesund. | Rau củ lành mạnh.
+gesund | lành mạnh, khỏe mạnh | | Gemüse ist gesund. | Rau củ lành mạnh.
 ungesund | không lành mạnh | | Zu viel Zucker ist ungesund. | Quá nhiều đường thì không tốt cho sức khỏe.
 ` },
 
@@ -379,14 +379,14 @@ der Akku | pin | Akkus | Der Akku ist leer. | Pin hết rồi.
 die Nachricht | tin nhắn; tin tức | Nachrichten | Hast du meine Nachricht gelesen? | Bạn đã đọc tin nhắn của tôi chưa?
 erreichen | liên lạc được, đạt tới | erreicht, erreichte, hat erreicht | Ich konnte dich nicht erreichen. | Tôi không liên lạc được với bạn.
 der Anrufbeantworter | máy trả lời tự động | Anrufbeantworter | Sprich auf den Anrufbeantworter! | Hãy để lại lời nhắn trên máy trả lời!
-die Sendung | lô hàng; chương trình phát sóng | Sendungen | Ihre Sendung ist unterwegs. | Lô hàng của quý khách đang trên đường.
+die Sendung | lô hàng; chương trình (phát sóng) | Sendungen | Ihre Sendung ist unterwegs. | Lô hàng của quý khách đang trên đường.
 werden | được (bị động) | wird, wurde, ist geworden | Die Briefe werden sortiert. | Các lá thư được phân loại.
 ` },
 
 { n: 15, m: 5, title: 'Gleich geht\'s los!', topic: 'Truyền thông & giải trí', grammar: ['objekte'], words: `
 die Medien | phương tiện truyền thông | Pl. | Die Medien berichten über das Thema. | Truyền thông đưa tin về chủ đề này.
 das Fernsehen | truyền hình | - | Im Fernsehen läuft ein guter Film. | Trên truyền hình đang chiếu một bộ phim hay.
-die Sendung | chương trình | Sendungen | Die Sendung beginnt gleich. | Chương trình sắp bắt đầu.
+die Sendung | chương trình (phát sóng) | Sendungen | Die Sendung beginnt gleich. | Chương trình sắp bắt đầu.
 die Serie | phim bộ | Serien | Ich schaue gern Serien. | Tôi thích xem phim bộ.
 die Nachrichten | bản tin | Pl. | Um acht kommen die Nachrichten. | Tám giờ có bản tin.
 der Krimi | phim/truyện trinh thám | Krimis | Am Sonntag sehe ich immer den Krimi. | Chủ nhật nào tôi cũng xem phim trinh thám.
@@ -601,7 +601,7 @@ der Azubi | học viên học nghề | Azubis | Die Firma sucht zwei Azubis. | C
 das Praktikum | thực tập | Praktika | Ich mache ein Praktikum bei einer Bank. | Tôi thực tập ở một ngân hàng.
 die Berufsschule | trường dạy nghề | Berufsschulen | Zweimal pro Woche gehe ich in die Berufsschule. | Mỗi tuần hai lần tôi đến trường nghề.
 die Universität | trường đại học | Universitäten | Sie studiert an der Universität Heidelberg. | Cô ấy học ở Đại học Heidelberg.
-die Bewerbung | đơn xin việc/học | Bewerbungen | Ich schreibe eine Bewerbung. | Tôi viết đơn xin việc.
+die Bewerbung | đơn xin việc, đơn xin học | Bewerbungen | Ich schreibe eine Bewerbung. | Tôi viết đơn xin việc.
 sich bewerben | nộp đơn xin | bewirbt sich, bewarb sich, hat sich beworben | Ich bewerbe mich um einen Ausbildungsplatz. | Tôi nộp đơn xin một suất học nghề.
 passen zu | phù hợp với | passt, passte, hat gepasst | Der Beruf passt zu mir. | Nghề này hợp với tôi.
 die Fähigkeit | năng lực | Fähigkeiten | Welche Fähigkeiten hast du? | Bạn có những năng lực gì?
@@ -619,7 +619,7 @@ das Ausland | nước ngoài | - | Ich habe zwei Jahre im Ausland gearbeitet. | 
 auswandern | di cư ra nước ngoài | wandert aus, wanderte aus, ist ausgewandert | Meine Tante ist nach Australien ausgewandert. | Dì tôi đã di cư sang Úc.
 die Heimat | quê hương | Heimaten | Ich vermisse meine Heimat. | Tôi nhớ quê hương.
 das Heimweh | nỗi nhớ nhà | - | Am Anfang hatte ich oft Heimweh. | Lúc đầu tôi thường nhớ nhà.
-vermissen | nhớ (ai, cái gì) | vermisst, vermisste, hat vermisst | Ich vermisse das Essen von zu Hause. | Tôi nhớ đồ ăn ở nhà.
+vermissen | nhớ (ai hoặc cái gì) | vermisst, vermisste, hat vermisst | Ich vermisse das Essen von zu Hause. | Tôi nhớ đồ ăn ở nhà.
 die Kultur | văn hóa | Kulturen | Die Kultur war ganz anders. | Văn hóa hoàn toàn khác.
 die Gewohnheit | thói quen | Gewohnheiten | Man muss sich an neue Gewohnheiten gewöhnen. | Người ta phải làm quen với thói quen mới.
 sich gewöhnen an | làm quen với | gewöhnt sich, gewöhnte sich, hat sich gewöhnt | Ich habe mich an das Wetter gewöhnt. | Tôi đã quen với thời tiết.

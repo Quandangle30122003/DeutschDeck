@@ -704,10 +704,12 @@ V.stats = function () {
     '<p class="muted small" style="margin-top:10px">Bản sao lưu gồm tiến độ, bộ từ tự tạo và cài đặt. Dùng nó để chuyển dữ liệu sang máy hoặc trình duyệt khác.</p></div></div>';
   UI.view.innerHTML = h;
   $('#bk').onclick = DD.backup;
-  $('#rs').onchange = function () { DD.restore(this.files[0]); };
+  $('#rs').onchange = function () { DD.restore(this.files[0]); this.value = ''; };
   $('#rp').onclick = function () {
-    UI.confirm('Xóa toàn bộ tiến độ?', 'Lịch sử học, sao và kỷ lục sẽ bị xóa. Bộ từ tự tạo và cài đặt vẫn được giữ. Không thể hoàn tác.', 'Xóa tiến độ', function () {
-      S.cards = {}; S.days = {}; S.best = {}; S.grammarDone = {}; S.gq = {}; S.gstat = {}; DD.save(true); UI.toast('Đã xóa tiến độ'); UI.route();
+    UI.confirm('Xóa toàn bộ tiến độ?', 'Lịch sử học, sao, kỷ lục, kết quả ngữ pháp và bài kiểm tra sẽ bị xóa. Bộ từ tự tạo và cài đặt vẫn được giữ. Không thể hoàn tác.', 'Xóa tiến độ', function () {
+      S.cards = {}; S.days = {}; S.best = {}; S.grammarDone = {}; S.gq = {}; S.gstat = {}; S.exams = {};
+      ['deutschdeck.exam', 'deutschdeck.gpsession'].forEach(function (k) { try { localStorage.removeItem(k); } catch (e) {} });
+      DD.save(true); UI.toast('Đã xóa tiến độ'); UI.route();
     }, true);
   };
 };
@@ -725,7 +727,7 @@ DD.restore = function (file) {
       UI.confirm('Khôi phục dữ liệu?', 'Tiến độ hiện tại sẽ được thay bằng dữ liệu trong file “' + esc(file.name) + '”.', 'Khôi phục', function () {
         if (!data.v) { localStorage.setItem('deutschdeck.v1', JSON.stringify(data)); DD.replaceState({}); DD.migrate(); }
         else DD.replaceState(data);
-        DD.build(); UI.applyTheme(); UI.toast('Đã khôi phục dữ liệu'); UI.route();
+        DD.build(); DD.applyIdMoves(); UI.applyTheme(); UI.toast('Đã khôi phục dữ liệu'); UI.route();
       });
     } catch (e) { UI.toast('Không đọc được file: ' + e.message); }
   };
