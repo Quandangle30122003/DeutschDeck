@@ -39,7 +39,7 @@ Tiến độ lưu trong `localStorage` của trình duyệt. Nhớ vào **Tiến
 - **Tiến độ**: chuỗi ngày học, lịch hoạt động 12 tháng, tiến độ từng Lektion, sao lưu/khôi phục.
 - Bộ từ tự tạo, nhập danh sách (dán từ Excel), tô màu der/die/das, dùng tốt trên điện thoại.
 - **Giao diện "Lernkartei"**: giấy kẻ ô, thẻ học như tấm Karteikarte thật (lề đỏ, dòng kẻ xanh), mực Königsblau,
-  bút đỏ cho câu sai, bút dạ quang cho chữ quan trọng. Giao diện tối là bảng phấn xanh (chữ phấn trắng, nút phấn vàng).
+  bút đỏ cho câu sai, bút dạ quang cho chữ quan trọng. Giao diện tối nền xanh đen, nút vàng. Logo là cờ Đức.
   Chữ tiếng Đức luôn in bằng **Vollkorn**, chữ tiếng Việt và giao diện bằng **Be Vietnam Pro** – nhìn là biết
   dòng nào là tiếng Đức. Hai phông được đóng gói trong `fonts/` (giấy phép SIL OFL) nên chạy cả khi không có mạng.
 

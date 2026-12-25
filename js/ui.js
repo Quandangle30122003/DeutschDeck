@@ -444,7 +444,7 @@ var mq = window.matchMedia ? window.matchMedia('(prefers-color-scheme: dark)') :
 UI.isDark = function () { return S.settings.theme === 'dark' || (S.settings.theme === 'auto' && !!(mq && mq.matches)); };
 UI.applyTheme = function () {
   document.documentElement.setAttribute('data-theme', UI.isDark() ? 'dark' : 'light');
-  var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', UI.isDark() ? '#18211e' : '#ffffff');
+  var tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.setAttribute('content', UI.isDark() ? '#131a2d' : '#ffffff');
   var b = document.getElementById('themeBtn'); if (b) b.innerHTML = ic(UI.isDark() ? 'sun' : 'moon');
   document.body.classList.toggle('nocolor', !S.settings.genderColors);
 };
