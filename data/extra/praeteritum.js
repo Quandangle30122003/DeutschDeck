@@ -2,14 +2,15 @@
    DeutschDeck – Bộ từ "Präteritum: động từ cần học"
    Theo tài liệu "Làm chủ Präteritum" (mục 3 và 4).
    Mặt trước: nguyên thể · Mặt sau: dạng Präteritum với ich và er
-   (kèm nghĩa và Perfekt trong ngoặc; chỉ phần ngoài ngoặc được chấm).
+   (kèm nghĩa và Perfekt trong ngoặc; chỉ phần ngoài ngoặc được chấm;
+   gõ "ging", "ich ging" hay "er ging" đều đúng).
    Dòng: nguyên thể | ich …, er … (nghĩa; Perfekt) | | câu ví dụ Präteritum | dịch
    ========================================================================= */
 DD.addLateDeck({
   id: 'x-praeteritum', level: 'A2', title: 'Präteritum: động từ cần học', topic: 'Động từ',
-  description: 'Mặt trước là nguyên thể, mặt sau là dạng Präteritum với ich và er. Gồm nhóm dùng cả khi nói (sein, haben, động từ khuyết thiếu…) và các động từ bất quy tắc theo nhóm âm.',
+  description: 'Nhìn nguyên thể, trả lời dạng Präteritum với ich và er. Gồm nhóm dùng cả khi nói (sein, haben, động từ khuyết thiếu…) và các động từ bất quy tắc theo nhóm âm.',
   grammar: ['praeteritum-luyen', 'praeteritum'],
-  front: 'Nguyên thể', back: 'Präteritum (ich, er)',
+  front: 'Nguyên thể', back: 'Präteritum (ich, er)', answer: 'form',   // hỏi nguyên thể, người học gõ dạng Präteritum
   words: `
 sein | ich war, er war (đã là, đã ở; Perfekt: ist gewesen) | | Ich war gestern sehr müde. | Hôm qua tôi rất mệt.
 haben | ich hatte, er hatte (đã có; Perfekt: hat gehabt) | | Gestern hatte ich keine Zeit. | Hôm qua tôi không có thời gian.

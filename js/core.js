@@ -144,6 +144,14 @@ function assignId(card) {
 }
 
 /* ----------------------------------------------------------- xây bộ dữ liệu */
+/* thẻ "chia dạng" (bộ có answer: 'form'): câu hỏi luôn là nguyên thể, người học gõ dạng chia.
+   "ich ging, er ging (đi; Perfekt: ist gegangen)" →
+   { text: 'ich ging, er ging', forms: ['ich ging','er ging'], bare: 'ging', mean: 'đi', more: 'Perfekt: …' } */
+function parseAsk(vi) {
+  var m = String(vi).match(/^([^(]+)(?:\(([^)]*)\))?/), text = m[1].trim(), info = (m[2] || '').split(/\s*;\s*/);
+  var forms = text.split(/\s*,\s*/);
+  return { text: text, forms: forms, bare: forms[0].replace(/^(ich|er|es)\s+/, '').replace(/\s+mich$/, ''), mean: info[0] || '', more: info.slice(1).join('; ') };
+}
 DD.lateDecks = [];
 /* bộ từ dạng dòng (giống Lektion), dựng sau mọi bộ khác để không đổi mã thẻ cũ.
    front/back: nhãn hai mặt thẻ (mặc định "Tiếng Đức" / "Tiếng Việt") */
@@ -224,7 +232,7 @@ DD.build = function () {
   DD.lateDecks.forEach(function (d) {
     if (DD.deckById[d.id]) return;
     var cards = String(d.words || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean).map(parseLine).filter(Boolean);
-    cards.forEach(function (c) { if (d.front) c.sideDe = d.front; if (d.back) c.sideVi = d.back; });
+    cards.forEach(function (c) { if (d.front) c.sideDe = d.front; if (d.back) c.sideVi = d.back; if (d.answer === 'form') c.ask = parseAsk(c.vi); });
     addDeck({ id: d.id, kind: 'extra', level: 'X', cefr: d.level || '', title: d.title, topic: d.topic || '',
       description: d.description || '', grammar: d.grammar || [], front: d.front, back: d.back, cards: cards });
   });
@@ -485,7 +493,24 @@ DD.variants = function (card, side) {
   var out = [card.vi].concat(stripParens(card.vi).split(/[,;/]/));
   return out.map(U.plain).filter(Boolean);
 };
+/* chấm dạng chia: "ging", "ich ging", "er/sie/es ging", "ich ging, er ging" đều đúng */
+var PRON = /^(ich|er|sie|es|man)$/;
+function checkForm(input, ask) {
+  var words = U.fold(input).split(' ').filter(Boolean);
+  var pron = words.filter(function (w) { return PRON.test(w); });
+  var rest = words.filter(function (w) { return !PRON.test(w); }).join(' ');
+  if (!rest) return false;
+  var bodies = ask.forms.map(function (f) { return U.fold(f).split(' ').filter(function (w) { return !PRON.test(w); }).join(' '); });
+  if (rest === bodies.join(' ')) return true;
+  if (!pron.length && rest === U.fold(ask.bare)) return true;
+  return bodies.some(function (b, i) {
+    if (rest !== b) return false;
+    // "ich entschloss mich" / "er entschloss sich": đại từ phải khớp
+    return bodies[0] === b && bodies[bodies.length - 1] === b || !pron.length || (pron[0] === 'ich') === (i === 0);
+  });
+}
 DD.check = function (input, card, side) {
+  if (side === 'form') return checkForm(input, card.ask);
   var f = side === 'de' ? U.fold(input) : U.plain(input);
   if (!f) return false;
   var vs = DD.variants(card, side);
@@ -549,15 +574,21 @@ if (DD.tts.ok) { try { speechSynthesis.getVoices(); speechSynthesis.onvoiceschan
 
 /* ------------------------------------------------- hướng hỏi / đáp án */
 DD.qa = function (card, dir) {
+  if (card.ask) return { q: card.de, a: card.ask.text, qlang: 'de', side: 'form' };
   var d = dir || S.settings.dir;
   if (d === 'mixed') d = Math.random() < 0.5 ? 'de-vi' : 'vi-de';
   if (d === 'de-vi') return { q: card.de, a: card.vi, qlang: 'de', side: 'vi' };
   return { q: card.vi, a: card.de, qlang: 'vi', side: 'de' };
 };
-DD.sideText = function (card, side) { return side === 'de' ? card.de : card.vi; };
+DD.sideText = function (card, side) { return side === 'form' ? card.ask.text : side === 'de' ? card.de : card.vi; };
+/* phần được che khi bấm Gợi ý · phần được đọc sau khi trả lời */
+DD.hintText = function (card, side) { return side === 'form' ? card.ask.bare : side === 'de' ? card.de : String(card.vi || '').split(/[,;/]/)[0].trim(); };
+DD.sayText = function (card) { return card.ask ? card.de + ', ' + card.ask.text : card.de; };
 DD.distractors = function (pool, card, side, n) {
   var want = U.fold(DD.sideText(card, side));
-  var cands = pool.length >= n + 3 ? pool : DD.allCards();
+  // thẻ chia dạng ("ich ging, er ging") không làm đáp án nhiễu cho thẻ nghĩa
+  pool = pool.filter(function (c) { return !c.ask; });
+  var cands = pool.length >= n + 3 ? pool : DD.allCards().filter(function (c) { return !c.ask; });
   // ưu tiên cùng loại từ để đáp án nhiễu "khó" hơn
   var same = cands.filter(function (c) { return c.id !== card.id && c.type === card.type; });
   var other = cands.filter(function (c) { return c.id !== card.id && c.type !== card.type; });

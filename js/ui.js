@@ -436,7 +436,7 @@ DD.onProgress = function () {
   UI.paintGoal();
   var c = document.querySelector('.navlink[href="#/review"] .count');
   var due = DD.getPool('__due').cards.length;
-  if (c) c.textContent = due; else if (due) UI.renderNav(UI.parseHash().name, UI.parseHash().arg);
+  if (c && due) c.textContent = due > 999 ? '999+' : due; else if (c) c.remove(); else if (due) UI.renderNav(UI.parseHash().name, UI.parseHash().arg);
 };
 
 /* ------------------------------------------------------------ chủ đề màu */

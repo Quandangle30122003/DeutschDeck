@@ -21,8 +21,12 @@ function missedList(cards, title) {
     return '<a class="listrow" href="#" data-word="' + esc(c.id) + '"><div class="de">' + UI.word(c) + '</div><div class="vi">' + esc(c.vi) + '</div></a>'; }).join('') + '</div>';
 }
 function wireWordLinks() { $$('[data-word]').forEach(function (a) { a.onclick = function (e) { e.preventDefault(); UI.wordModal(a.getAttribute('data-word')); }; }); }
+/* thẻ chia dạng (bộ Präteritum): nhãn, nghĩa kèm câu hỏi, nghĩa + Perfekt sau khi trả lời */
+var FORM_ASK = 'Gõ dạng Präteritum (ich / er)', FORM_PH = 'VD: ich machte, hoặc chỉ machte';
+function meanLine(card) { return card.ask && card.ask.mean ? '<div class="muted small" style="margin-top:4px">' + esc(card.ask.mean) + '</div>' : ''; }
+function askInfo(card) { return [card.ask.mean, card.ask.more].filter(Boolean).join(' · '); }
 function feedbackExtra(card) {
-  var g = UI.grammarLine(card);
+  var g = card.ask ? askInfo(card) : UI.grammarLine(card);
   return (g ? '<span class="exp">' + esc(g) + '</span>' : '') + UI.exampleHtml(card);
 }
 
@@ -33,7 +37,7 @@ V.flash = function (id) {
   var s = session(pool, { cards: id === '__all' ? U.pick(pool.cards, 60) : U.shuffle(pool.cards), i: 0, flipped: false, known: 0, unknown: [], graded: {}, captureSpace: true });
 
   function draw() {
-    var c = s.cards[s.i], p = DD.prog(c.id), frontDe = S.settings.dir !== 'vi-de';
+    var c = s.cards[s.i], p = DD.prog(c.id), frontDe = !!c.ask || S.settings.dir !== 'vi-de';
     var g = UI.grammarLine(c);
     UI.view.innerHTML = '<div class="page">' + UI.studyBar(pool, ic('cards') + 'Lật thẻ', '<kbd>Space</kbd> lật <kbd>1</kbd> chưa nhớ <kbd>2</kbd> nhớ <kbd>S</kbd> sao') +
       '<div class="stage"><div class="pbar"><i style="width:' + ((s.i + 1) / s.cards.length * 100) + '%"></i></div>' +
@@ -43,7 +47,7 @@ V.flash = function (id) {
       '<div class="big">' + (frontDe ? UI.word(c) : esc(c.vi)) + '</div>' + (frontDe && g ? '<div class="meta">' + esc(g) + '</div>' : '') +
       '<div class="hintlbl">Nhấn vào thẻ hoặc phím Space để lật</div></div>' +
       '<div class="face back"><div class="side">' + (frontDe ? (c.sideVi || 'Tiếng Việt') : (c.sideDe || 'Tiếng Đức')) + '</div>' +
-      '<div class="big">' + (frontDe ? esc(c.vi) : UI.word(c)) + '</div>' + (!frontDe && g ? '<div class="meta">' + esc(g) + '</div>' : '') +
+      '<div class="big">' + (c.ask ? esc(c.ask.text) : frontDe ? esc(c.vi) : UI.word(c)) + '</div>' + (c.ask ? '<div class="meta">' + esc(askInfo(c)) + '</div>' : '') + (!frontDe && g ? '<div class="meta">' + esc(g) + '</div>' : '') +
       (c.ex ? '<div class="ex"><span class="dex" lang="de">„' + esc(c.ex) + '“</span>' + (c.exVi ? '<span class="exvi">' + esc(c.exVi) + '</span>' : '') + '</div>' : '') +
       '<div class="hintlbl">' + (p.last ? 'Hộp ôn tập ' + p.box + ' / 7' : 'Thẻ mới') + '</div></div></div></div>' +
       '<div class="ctrlbar"><button class="roundbtn" id="prev" title="Thẻ trước (←)">' + ic('left') + '</button><span class="counter">' + (s.i + 1) + ' / ' + s.cards.length + '</span>' +
@@ -60,7 +64,7 @@ V.flash = function (id) {
     $('#shuf').onclick = function () { s.cards = U.shuffle(s.cards); s.i = 0; s.flipped = false; draw(); UI.toast('Đã trộn lại thứ tự thẻ'); };
     if (S.settings.autoplay && frontDe) DD.tts.speak(c.de);
   }
-  function flip() { s.flipped = !s.flipped; var f = $('#flip'); if (f) f.classList.toggle('flipped', s.flipped); if (s.flipped && S.settings.dir === 'vi-de') DD.tts.speak(s.cards[s.i].de); }
+  function flip() { s.flipped = !s.flipped; var f = $('#flip'); if (f) f.classList.toggle('flipped', s.flipped); var c = s.cards[s.i]; if (s.flipped && (c.ask || S.settings.dir === 'vi-de')) DD.tts.speak(c.ask ? c.ask.text : c.de); }
   function move(d) { s.i = (s.i + d + s.cards.length) % s.cards.length; s.flipped = false; draw(); }
   function rate(ok) {
     var c = s.cards[s.i];
@@ -106,21 +110,21 @@ V.learn = function (id) {
   function next() {
     if (!s.queue.length) return finish();
     var card = s.queue[0], d = DD.qa(card);
-    var useMC = !s.seen[card.id] && (DD.prog(card.id).box || 0) < 2;
+    var useMC = !card.ask && !s.seen[card.id] && (DD.prog(card.id).box || 0) < 2;
     s.answered = false;
     var h = '<div class="page">' + UI.studyBar(pool, ic('target') + 'Học', 'Còn <b style="color:var(--text)">' + s.queue.length + '</b> thẻ') +
       '<div class="stage"><div class="pbar"><i style="width:' + (s.done / s.total * 100) + '%"></i></div><div class="card qbox">' +
-      '<div class="qhead"><span class="qprompt">' + (d.qlang === 'de' ? 'Tiếng Đức' : 'Tiếng Việt') + (DD.status(card.id) === 'new' ? ' · <span style="color:var(--accent)">Từ mới</span>' : '') + '</span>' +
+      '<div class="qhead"><span class="qprompt">' + (card.ask ? 'Nguyên thể' : d.qlang === 'de' ? 'Tiếng Đức' : 'Tiếng Việt') + (DD.status(card.id) === 'new' ? ' · <span style="color:var(--accent)">Từ mới</span>' : '') + '</span>' +
       (d.qlang === 'de' ? '<button class="iconbtn sm" id="spk" title="Nghe">' + ic('volume') + '</button>' : '') + '</div>' +
-      '<div class="qterm">' + (d.qlang === 'de' ? UI.word(card) : esc(d.q)) + '</div>' +
-      '<div class="qprompt" style="margin-bottom:12px">' + (useMC ? 'Chọn đáp án đúng' : d.side === 'de' ? 'Gõ từ tiếng Đức' + (card.type === 'noun' ? ' (kèm der/die/das)' : '') : 'Gõ nghĩa tiếng Việt (không dấu cũng được)') + '</div>';
+      '<div class="qterm">' + (d.qlang === 'de' ? UI.word(card) : esc(d.q)) + meanLine(card) + '</div>' +
+      '<div class="qprompt" style="margin-bottom:12px">' + (useMC ? 'Chọn đáp án đúng' : card.ask ? FORM_ASK : d.side === 'de' ? 'Gõ từ tiếng Đức' + (card.type === 'noun' ? ' (kèm der/die/das)' : '') : 'Gõ nghĩa tiếng Việt (không dấu cũng được)') + '</div>';
     if (useMC) {
       var opts = U.shuffle([d.a].concat(DD.distractors(pool.cards, card, d.side, 3)));
       h += '<div class="opts' + (d.side === 'de' ? ' de' : '') + '" id="opts">' + opts.map(function (o, i) { return '<button class="opt" data-v="' + esc(o) + '"><span class="k">' + (i + 1) + '</span><span>' + esc(o) + '</span></button>'; }).join('') + '</div>' +
         '<div class="row" style="margin-top:14px"><button class="btn ghost sm" id="idk">Không biết</button></div>';
     } else {
-      h += '<input class="answerin" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Nhập câu trả lời rồi nhấn Enter">' +
-        (d.side === 'de' ? UI.umlautBar('ans') : '') +
+      h += '<input class="answerin" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (card.ask ? FORM_PH : 'Nhập câu trả lời rồi nhấn Enter') + '">' +
+        (d.side !== 'vi' ? UI.umlautBar('ans') : '') +
         '<div class="row" style="margin-top:14px"><button class="btn primary" id="ok">Kiểm tra</button><button class="btn ghost" id="skip">Không biết</button></div>';
     }
     h += '<div id="fb"></div></div></div></div>';
@@ -157,7 +161,7 @@ V.learn = function (id) {
     } else { inp.classList.add(ok ? 'good' : 'bad'); inp.readOnly = true; inp.blur(); }
     var note = '';
     if (!ok && given && d.side === 'de' && DD.wrongGender(given, card)) note = '<span class="exp">Đúng từ nhưng <b>sai giống</b>: phải là <b>' + esc(card.article) + '</b>.</span>';
-    else if (!ok && given && d.side === 'de' && DD.distance(given, card.de) <= 2) note = '<span class="exp">Gần đúng rồi – kiểm tra lại chính tả nhé.</span>';
+    else if (!ok && given && (d.side === 'de' && DD.distance(given, card.de) <= 2 || card.ask && DD.distance(given.replace(/^(ich|er|sie|es)\s+/i, ''), card.ask.bare) <= 1)) note = '<span class="exp">Gần đúng rồi – kiểm tra lại chính tả nhé.</span>';
     else if (ok && d.side === 'de' && card.type === 'noun' && !/^(der|die|das)\s/i.test(given.trim())) note = '<span class="exp">Nhớ học kèm mạo từ: <b>' + esc(card.de) + '</b></span>';
     $('#fb').innerHTML = '<div class="feedback ' + (ok ? 'good' : 'bad') + '"><div class="fbh">' + ic(ok ? 'check' : 'x') + (ok ? 'Chính xác!' : skipped ? 'Đáp án là:' : 'Chưa đúng – đáp án:') + '</div>' +
       (ok ? '' : '<span class="sol">' + esc(d.a) + '</span>') + note + feedbackExtra(card) +
@@ -165,7 +169,7 @@ V.learn = function (id) {
       (!ok && given ? '<button class="btn sm ghost" id="iwas">Tôi đúng, tính lại</button>' : '') +
       '<button class="btn sm ghost" id="say">' + ic('volume', 'sm') + 'Nghe</button></div></div>';
     $('#cont').onclick = next;
-    $('#say').onclick = function () { DD.tts.speak(card.de, { force: true }); };
+    $('#say').onclick = function () { DD.tts.speak(DD.sayText(card), { force: true }); };
     var iw = $('#iwas');
     if (iw) iw.onclick = function () {
       DD.undoGrade(card.id, rec); DD.grade(card.id, true);
@@ -174,7 +178,7 @@ V.learn = function (id) {
       var mi = s.missed.indexOf(card); if (mi > -1) s.missed.splice(mi, 1);
       next();
     };
-    DD.tts.speak(card.de);
+    DD.tts.speak(DD.sayText(card));
   }
   function finish() {
     var acc = s.right + s.wrong ? Math.round(s.right / (s.right + s.wrong) * 100) : 0;
@@ -206,14 +210,14 @@ V.write = function (id) {
     UI.view.innerHTML = '<div class="page">' + UI.studyBar(pool, ic('pen') + 'Viết', 'Đúng <b style="color:var(--text)">' + s.right + '</b> / ' + s.cards.length) +
       '<div class="stage"><div class="pbar"><i style="width:' + (s.i / s.cards.length * 100) + '%"></i></div><div class="card qbox">' +
       '<div class="qhead"><span class="qprompt">Câu ' + (s.i + 1) + ' / ' + s.cards.length + '</span><button class="btn sm ghost" id="hint">' + ic('bulb', 'sm') + 'Gợi ý</button></div>' +
-      '<div class="qterm">' + (d.side === 'de' ? esc(d.q) : '<span class="dw" lang="de">' + esc(d.q) + '</span>') + '</div><div class="qz-hint" id="hintTxt"></div>' +
-      '<div class="qprompt" style="margin:12px 0">' + (d.side === 'de' ? 'Viết bằng tiếng Đức' + (card.type === 'noun' ? ' (kèm mạo từ)' : '') : 'Viết nghĩa tiếng Việt') + '</div>' +
-      '<input class="answerin" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ đáp án rồi nhấn Enter">' + (d.side === 'de' ? UI.umlautBar('ans') : '') +
+      '<div class="qterm">' + (d.side === 'de' ? esc(d.q) : '<span class="dw" lang="de">' + esc(d.q) + '</span>') + meanLine(card) + '</div><div class="qz-hint" id="hintTxt"></div>' +
+      '<div class="qprompt" style="margin:12px 0">' + (card.ask ? FORM_ASK : d.side === 'de' ? 'Viết bằng tiếng Đức' + (card.type === 'noun' ? ' (kèm mạo từ)' : '') : 'Viết nghĩa tiếng Việt') + '</div>' +
+      '<input class="answerin" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (card.ask ? FORM_PH : 'Gõ đáp án rồi nhấn Enter') + '">' + (d.side !== 'vi' ? UI.umlautBar('ans') : '') +
       '<div class="row" style="margin-top:14px"><button class="btn primary" id="ok">Kiểm tra</button><button class="btn ghost" id="skip">Không biết</button></div><div id="fb"></div></div></div></div>';
     var inp = $('#ans'), hints = 0; inp.focus(); UI.wireUmlauts(UI.view);
     $('#hint').onclick = function () {
       if (s.answered) return;
-      hints++; var ans = DD.sideText(card, d.side);
+      hints++; var ans = card.ask ? DD.hintText(card, d.side) : DD.sideText(card, d.side);
       var art = '', body = ans, m = ans.match(/^(der|die|das)\s+/);
       if (d.side === 'de' && m) { art = m[0]; body = ans.slice(art.length); }
       $('#hintTxt').textContent = art + hintMask(body, hints); inp.focus();
@@ -235,9 +239,9 @@ V.write = function (id) {
         '<div class="row"><button class="btn primary sm" id="cont">Tiếp tục <kbd>Enter</kbd></button>' + (!ok && !skipped ? '<button class="btn sm ghost" id="iwas">Tôi đúng, tính lại</button>' : '') +
         '<button class="btn sm ghost" id="say">' + ic('volume', 'sm') + 'Nghe</button></div></div>';
       $('#cont').onclick = function () { s.i++; next(); };
-      $('#say').onclick = function () { DD.tts.speak(card.de, { force: true }); };
+      $('#say').onclick = function () { DD.tts.speak(DD.sayText(card), { force: true }); };
       var iw = $('#iwas'); if (iw) iw.onclick = function () { DD.undoGrade(card.id, rec); DD.grade(card.id, true); s.right++; s.missed.pop(); s.i++; next(); };
-      DD.tts.speak(card.de);
+      DD.tts.speak(DD.sayText(card));
     }
   }
   function finish() {
@@ -279,19 +283,19 @@ V.listen = function (id) {
     s.answered = false;
     UI.view.innerHTML = '<div class="page">' + UI.studyBar(pool, ic('ear') + 'Nghe – viết', 'Đúng <b style="color:var(--text)">' + s.right + '</b> / ' + s.cards.length) +
       '<div class="stage"><div class="pbar"><i style="width:' + (s.i / s.cards.length * 100) + '%"></i></div><div class="card qbox" style="text-align:center">' +
-      '<div class="qprompt">Câu ' + (s.i + 1) + ' / ' + s.cards.length + ' · Nghe và gõ lại từ tiếng Đức</div>' +
+      '<div class="qprompt">Câu ' + (s.i + 1) + ' / ' + s.cards.length + ' · ' + (card.ask ? 'Nghe và gõ lại dạng Präteritum' : 'Nghe và gõ lại từ tiếng Đức') + '</div>' +
       '<div class="row center" style="margin:22px 0"><button class="btn primary lg" id="play" style="height:64px;padding:0 28px;font-size:17px">' + ic('volume', 'lg') + 'Nghe</button>' +
       '<button class="btn lg" id="slow" title="Đọc chậm">' + ic('turtle') + 'Chậm</button></div>' +
       '<div class="muted small" id="mean" style="min-height:22px;margin-bottom:12px"></div>' +
       '<input class="answerin" id="ans" style="text-align:center" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ từ bạn nghe được">' + UI.umlautBar('ans', true) +
       '<div class="row center" style="margin-top:14px"><button class="btn primary" id="ok">Kiểm tra</button><button class="btn ghost" id="showm">' + ic('eye', 'sm') + 'Xem nghĩa</button><button class="btn ghost" id="skip">Bỏ qua</button></div><div id="fb" style="text-align:left"></div></div></div></div>';
     var inp = $('#ans'), peek = false; UI.wireUmlauts(UI.view);
-    var play = function (rate) { DD.tts.speak(card.de, { force: true, rate: rate }); inp.focus(); };
+    var play = function (rate) { DD.tts.speak(card.ask ? card.ask.text : card.de, { force: true, rate: rate }); inp.focus(); };
     $('#play').onclick = function () { play(); };
     $('#slow').onclick = function () { play(0.6); };
-    $('#showm').onclick = function () { peek = true; $('#mean').textContent = card.vi; inp.focus(); };
+    $('#showm').onclick = function () { peek = true; $('#mean').textContent = card.ask ? card.de + ' – ' + card.ask.mean : card.vi; inp.focus(); };
     setTimeout(function () { play(); }, 250);
-    var submit = function () { if (s.answered) { s.i++; next(); return; } if (!inp.value.trim()) { inp.focus(); return; } judge(DD.check(inp.value, card, 'de')); };
+    var submit = function () { if (s.answered) { s.i++; next(); return; } if (!inp.value.trim()) { inp.focus(); return; } judge(DD.check(inp.value, card, card.ask ? 'form' : 'de')); };
     $('#ok').onclick = submit;
     $('#skip').onclick = function () { if (!s.answered) judge(false); };
     inp.onkeydown = function (e) { if (e.key === 'Enter') { e.preventDefault(); submit(); } };
@@ -300,12 +304,12 @@ V.listen = function (id) {
       s.answered = true; DD.grade(card.id, ok, { soft: ok && peek });
       if (ok) s.right++; else s.missed.push(card);
       inp.classList.add(ok ? 'good' : 'bad'); inp.readOnly = true; inp.blur();
-      var close = !ok && inp.value && DD.distance(inp.value, card.de) <= 2;
+      var close = !ok && inp.value && (card.ask ? DD.distance(inp.value.replace(/^(ich|er|sie|es)\s+/i, ''), card.ask.bare) <= 1 : DD.distance(inp.value, card.de) <= 2);
       $('#fb').innerHTML = '<div class="feedback ' + (ok ? 'good' : close ? 'warn' : 'bad') + '"><div class="fbh">' + ic(ok ? 'check' : 'x') + (ok ? 'Chính xác!' : close ? 'Gần đúng! Đáp án:' : 'Đáp án:') + '</div>' +
-        '<span class="sol">' + UI.word(card) + '</span><span class="exp">' + esc(card.vi) + '</span>' + feedbackExtra(card) +
+        '<span class="sol">' + (card.ask ? esc(card.ask.text) : UI.word(card)) + '</span><span class="exp">' + (card.ask ? 'Nguyên thể: ' + esc(card.de) : esc(card.vi)) + '</span>' + feedbackExtra(card) +
         '<div class="row"><button class="btn primary sm" id="cont">Tiếp tục <kbd>Enter</kbd></button><button class="btn sm ghost" id="say">' + ic('volume', 'sm') + 'Nghe lại</button></div></div>';
       $('#cont').onclick = function () { s.i++; next(); };
-      $('#say').onclick = function () { DD.tts.speak(card.de, { force: true }); };
+      $('#say').onclick = function () { DD.tts.speak(DD.sayText(card), { force: true }); };
     }
   }
   function finish() {
@@ -323,16 +327,16 @@ V.listen = function (id) {
 /* ============================================================ GHÉP THẺ */
 V.match = function (id) {
   var pool = DD.getPool(id);
-  var cards = pool ? pool.cards.filter(function (c) { return c.de.length <= 34 && c.vi.length <= 46; }) : [];
+  var cards = pool ? pool.cards.filter(function (c) { return c.de.length <= 34 && (c.ask ? c.ask.text : c.vi).length <= 46; }) : [];
   if (!pool || cards.length < 4) return noCards(id, 'Cần ít nhất 4 thẻ để chơi Ghép thẻ.');
   var n = Math.min(6, cards.length);
   var chosen = [], seenTxt = {};
   U.shuffle(cards).forEach(function (c) { if (chosen.length >= n) return; var k = U.fold(c.vi) + '|' + U.fold(c.de); if (seenTxt[k]) return; seenTxt[k] = 1; chosen.push(c); });
-  var tiles = U.shuffle(chosen.map(function (c) { return { cid: c.id, t: c.de, de: true }; }).concat(chosen.map(function (c) { return { cid: c.id, t: c.vi, de: false }; })));
+  var tiles = U.shuffle(chosen.map(function (c) { return { cid: c.id, t: c.de, de: true }; }).concat(chosen.map(function (c) { return { cid: c.id, t: c.ask ? c.ask.text : c.vi, de: false }; })));
   var s = session(pool, { sel: null, left: chosen.length, t0: Date.now(), timer: null, misses: 0, missed: {}, cleanup: function () { clearInterval(s.timer); } });
   var best = !pool.virtual && S.best[pool.id];
   UI.view.innerHTML = '<div class="page">' + UI.studyBar(pool, ic('grid') + 'Ghép thẻ', best ? ic('trophy', 'sm') + ' Kỷ lục <b style="color:var(--text)">' + U.fmtTime(best) + '</b>' : '') +
-    '<div class="row between" style="margin-bottom:14px"><span class="muted">Ghép từ tiếng Đức với nghĩa tiếng Việt – ' + chosen.length + ' cặp</span><span class="timer">' + ic('clock', 'sm') + '<span id="tm">0:00</span></span></div>' +
+    '<div class="row between" style="margin-bottom:14px"><span class="muted">' + (chosen.every(function (c) { return c.ask; }) ? 'Ghép nguyên thể với dạng Präteritum' : 'Ghép từ tiếng Đức với nghĩa tiếng Việt') + ' – ' + chosen.length + ' cặp</span><span class="timer">' + ic('clock', 'sm') + '<span id="tm">0:00</span></span></div>' +
     '<div class="matchgrid" id="mg">' + tiles.map(function (t, i) { return '<div class="tile" data-i="' + i + '" role="button" tabindex="0">' + esc(t.t) + '</div>'; }).join('') + '</div>' +
     '<div class="row center" style="margin-top:18px"><button class="btn ghost sm" id="newg">' + ic('shuffle', 'sm') + 'Ván mới</button></div></div>';
   $('#newg').onclick = function () { V.match(id); };
@@ -385,7 +389,7 @@ V.test = function (id) {
   if (!pool || pool.cards.length < 4) return noCards(id, 'Cần ít nhất 4 thẻ để làm bài kiểm tra.');
   var N = Math.min(S.settings.testLen || 20, pool.cards.length);
   var qs = U.pick(pool.cards, N).map(function (card, idx) {
-    var kind = ['mc', 'type', 'tf', 'mc', 'type'][idx % 5];
+    var kind = card.ask ? 'type' : ['mc', 'type', 'tf', 'mc', 'type'][idx % 5];
     var d = DD.qa(card, kind === 'type' ? 'vi-de' : S.settings.dir);
     var o = { card: card, kind: kind, d: d };
     if (kind === 'mc') o.options = U.shuffle([d.a].concat(DD.distractors(pool.cards, card, d.side, 3)));
@@ -401,11 +405,12 @@ V.test = function (id) {
   qs.forEach(function (o, i) {
     h += '<div class="card ex-item" id="q' + i + '"><div class="q"><span class="qn">' + (i + 1) + '</span><div>';
     if (o.kind === 'mc') h += (o.d.qlang === 'de' ? 'Chọn nghĩa đúng của <b class="dw" lang="de">' : 'Chọn từ tiếng Đức của <b>') + esc(o.d.q) + '</b>';
-    if (o.kind === 'type') h += 'Viết bằng tiếng Đức' + (o.card.type === 'noun' ? ' (kèm mạo từ)' : '') + ': <b>' + esc(o.card.vi) + '</b>';
+    if (o.card.ask) h += FORM_ASK + ': <b class="dw" lang="de">' + esc(o.card.de) + '</b> <span class="muted">(' + esc(o.card.ask.mean) + ')</span>';
+    else if (o.kind === 'type') h += 'Viết bằng tiếng Đức' + (o.card.type === 'noun' ? ' (kèm mạo từ)' : '') + ': <b>' + esc(o.card.vi) + '</b>';
     if (o.kind === 'tf') h += '<b class="dw" lang="de">' + esc(o.card.de) + '</b> có nghĩa là „' + esc(o.shown) + '“ – đúng hay sai?';
     h += '</div></div>';
     if (o.kind === 'mc') h += '<div class="opts' + (o.d.side === 'de' ? ' de' : '') + '">' + o.options.map(function (v) { return '<label class="opt"><input type="radio" name="q' + i + '" value="' + esc(v) + '"><span>' + esc(v) + '</span></label>'; }).join('') + '</div>';
-    else if (o.kind === 'type') h += '<input class="answerin" id="ti' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="VD: der Tisch">' + UI.umlautBar('ti' + i, true);
+    else if (o.kind === 'type') h += '<input class="answerin" id="ti' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (o.card.ask ? FORM_PH : 'VD: der Tisch') + '">' + UI.umlautBar('ti' + i, true);
     else h += '<div class="opts"><label class="opt"><input type="radio" name="q' + i + '" value="true"><span>Đúng</span></label><label class="opt"><input type="radio" name="q' + i + '" value="false"><span>Sai</span></label></div>';
     h += '<div class="exp" id="e' + i + '"></div></div>';
   });
@@ -422,7 +427,7 @@ V.test = function (id) {
       var box = $('#q' + i), expl = $('#e' + i), ok = false, given = '', answered = true;
       if (o.kind === 'type') {
         var inp = $('#ti' + i); given = inp.value; answered = !!given.trim();
-        ok = answered && DD.check(given, o.card, 'de');
+        ok = answered && DD.check(given, o.card, o.d.side);
         inp.classList.add(ok ? 'good' : 'bad'); inp.readOnly = true;
       } else {
         var sel = box.querySelector('input:checked'); given = sel ? sel.value : ''; answered = !!sel;
@@ -438,7 +443,7 @@ V.test = function (id) {
       if (answered) DD.grade(o.card.id, ok);       // câu bỏ trống không làm tụt hộp ôn
       if (ok) right++; else wrong.push(o.card);
       box.classList.add(ok ? 'good' : 'bad');
-      expl.innerHTML = (ok ? '<b style="color:var(--good)">Đúng.</b> ' : !answered ? '<b style="color:var(--warn)">Bỏ trống.</b> ' : '<b style="color:var(--bad)">Đáp án: ' + esc(o.kind === 'type' ? o.card.de : o.kind === 'tf' ? (o.truth ? 'Đúng' : 'Sai') : o.d.a) + '.</b> ') +
+      expl.innerHTML = (ok ? '<b style="color:var(--good)">Đúng.</b> ' : !answered ? '<b style="color:var(--warn)">Bỏ trống.</b> ' : '<b style="color:var(--bad)">Đáp án: ' + esc(o.kind === 'type' ? o.d.a : o.kind === 'tf' ? (o.truth ? 'Đúng' : 'Sai') : o.d.a) + '.</b> ') +
         UI.word(o.card) + ' = ' + esc(o.card.vi) + (o.card.ex ? ' · „' + esc(o.card.ex) + '“' : '');
     });
     var pct = Math.round(right / qs.length * 100);
@@ -555,11 +560,11 @@ V.quiz = function (id) {
     items.forEach(function (it, i) {
       var d = it.d;
       h += '<div class="card ex-item" id="qzI' + i + '"><div class="q" style="margin-bottom:12px"><span class="qn">' + (i + 1) + '</span><div class="grow">' +
-        '<div class="qprompt" style="margin-bottom:2px">' + (d.side === 'de' ? 'Viết bằng tiếng Đức' : 'Viết nghĩa tiếng Việt') + '</div>' +
-        '<div class="qz-term">' + (d.qlang === 'de' ? UI.word(it.card) : esc(d.q)) + (d.qlang === 'de' ? '<button class="iconbtn sm" data-say="' + i + '" title="Nghe">' + ic('volume') + '</button>' : '') + '</div></div></div>' +
-        '<div class="qz-ans"><input class="answerin" id="qzA' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (d.side === 'de' ? 'Gõ từ tiếng Đức…' : 'Gõ nghĩa tiếng Việt…') + '">' +
+        '<div class="qprompt" style="margin-bottom:2px">' + (it.card.ask ? FORM_ASK : d.side === 'de' ? 'Viết bằng tiếng Đức' : 'Viết nghĩa tiếng Việt') + '</div>' +
+        '<div class="qz-term">' + (d.qlang === 'de' ? UI.word(it.card) : esc(d.q)) + (d.qlang === 'de' ? '<button class="iconbtn sm" data-say="' + i + '" title="Nghe">' + ic('volume') + '</button>' : '') + '</div>' + meanLine(it.card) + '</div></div>' +
+        '<div class="qz-ans"><input class="answerin" id="qzA' + i + '" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="' + (it.card.ask ? FORM_PH : d.side === 'de' ? 'Gõ từ tiếng Đức…' : 'Gõ nghĩa tiếng Việt…') + '">' +
         '<button class="btn primary" data-chk="' + i + '">Kiểm tra</button><button class="btn" data-hint="' + i + '" title="Gợi ý từng chữ cái">' + ic('bulb') + '</button></div>' +
-        (d.side === 'de' ? UI.umlautBar('qzA' + i, true) : '') + '<div class="qz-hint" id="qzH' + i + '"></div><div id="qzF' + i + '"></div></div>';
+        (d.side !== 'vi' ? UI.umlautBar('qzA' + i, true) : '') + '<div class="qz-hint" id="qzH' + i + '"></div><div id="qzF' + i + '"></div></div>';
     });
     UI.view.innerHTML = h + '</div></div>';
     UI.wireUmlauts(UI.view);
@@ -586,7 +591,7 @@ V.quiz = function (id) {
     }
     function hint(i) {
       var it = items[i]; if (it.done) return;
-      var ans = it.d.side === 'de' ? it.card.de : String(it.card.vi || '').split(/[,;/]/)[0].trim();
+      var ans = DD.hintText(it.card, it.d.side);
       var art = '', body = ans, m = ans.match(/^(der|die|das)\s+/i);
       if (it.d.side === 'de' && m) { art = m[0]; body = ans.slice(art.length); }
       it.hint++;
@@ -619,7 +624,7 @@ V.quiz = function (id) {
         (!it.ok && g.trim() ? '<div class="row"><button class="btn sm ghost" id="qzRedo' + i + '">Tôi đúng, tính lại</button></div>' : '') + '</div>';
       var rb = $('#qzRedo' + i);
       if (rb) rb.onclick = function () { DD.undoGrade(c.id, it.rec); it.ok = true; it.rec = DD.grade(c.id, true, { soft: it.hint > 0 }); showFb(i); update(); };
-      if (!it.ok) DD.tts.speak(c.de);
+      if (!it.ok) DD.tts.speak(DD.sayText(c));
     }
     function update() {
       var done = 0, ok = 0;
