@@ -65,10 +65,12 @@ data/menschen-a2.js     từ vựng Lektion 1–24 (A2)
 data/menschen-b1.js     từ vựng Lektion 1–24 (B1)
 data/sicher-b2.js       từ vựng Lektion 1–12 (B2, theo chủ đề Sicher! aktuell B2)
 data/grammar-a1.js …    bài ngữ pháp theo cấp độ (B2: grammar-b2.js, grammar-b2-2.js)
+data/grammar-praeteritum.js  bài "Làm chủ Präteritum" (lý thuyết + bài tập 1–7)
 data/grammar-more-*.js  câu luyện bổ sung cho từng bài ngữ pháp
 data/exams-a1.js …      đề kiểm tra cuối chặng A1, A2, B1, B2
 tools/check-exams.js    kiểm tra dữ liệu đề (node tools/check-exams.js)
 data/extra/             bộ chủ đề của phiên bản cũ + file "Xuất file" bạn tự thêm
+data/extra/praeteritum.js  bộ thẻ Präteritum: mặt trước nguyên thể, mặt sau ich/er (DD.addLateDeck)
 ```
 
 Mọi file đều nạp bằng `<script src>` nên chạy được khi mở bằng `file://`.

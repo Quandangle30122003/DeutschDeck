@@ -38,11 +38,11 @@ V.flash = function (id) {
     UI.view.innerHTML = '<div class="page">' + UI.studyBar(pool, ic('cards') + 'Lật thẻ', '<kbd>Space</kbd> lật <kbd>1</kbd> chưa nhớ <kbd>2</kbd> nhớ <kbd>S</kbd> sao') +
       '<div class="stage"><div class="pbar"><i style="width:' + ((s.i + 1) / s.cards.length * 100) + '%"></i></div>' +
       '<div class="flip' + (s.flipped ? ' flipped' : '') + '" id="flip"><div class="inner">' +
-      '<div class="face"><div class="side">' + (frontDe ? 'Tiếng Đức' : 'Tiếng Việt') + '</div>' +
+      '<div class="face"><div class="side">' + (frontDe ? (c.sideDe || 'Tiếng Đức') : (c.sideVi || 'Tiếng Việt')) + '</div>' +
       '<div class="corner"><button class="iconbtn sm" id="spk" title="Nghe">' + ic('volume') + '</button><button class="iconbtn sm' + (p.star ? ' on' : '') + '" id="st" title="Gắn sao (S)">' + ic('star') + '</button></div>' +
       '<div class="big">' + (frontDe ? UI.word(c) : esc(c.vi)) + '</div>' + (frontDe && g ? '<div class="meta">' + esc(g) + '</div>' : '') +
       '<div class="hintlbl">Nhấn vào thẻ hoặc phím Space để lật</div></div>' +
-      '<div class="face back"><div class="side">' + (frontDe ? 'Tiếng Việt' : 'Tiếng Đức') + '</div>' +
+      '<div class="face back"><div class="side">' + (frontDe ? (c.sideVi || 'Tiếng Việt') : (c.sideDe || 'Tiếng Đức')) + '</div>' +
       '<div class="big">' + (frontDe ? esc(c.vi) : UI.word(c)) + '</div>' + (!frontDe && g ? '<div class="meta">' + esc(g) + '</div>' : '') +
       (c.ex ? '<div class="ex"><span class="dex" lang="de">„' + esc(c.ex) + '“</span>' + (c.exVi ? '<span class="exvi">' + esc(c.exVi) + '</span>' : '') + '</div>' : '') +
       '<div class="hintlbl">' + (p.last ? 'Hộp ôn tập ' + p.box + ' / 7' : 'Thẻ mới') + '</div></div></div></div>' +

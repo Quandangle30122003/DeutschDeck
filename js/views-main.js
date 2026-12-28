@@ -259,8 +259,8 @@ V.deck = function (id) {
   });
   h += '</div>';
 
-  if (d.kind === 'lesson' && d.grammar && d.grammar.length) {
-    h += '<div class="sechead"><div><h2>Ngữ pháp của bài</h2><p>Các chủ điểm ngữ pháp được dạy hoặc ôn lại trong Lektion này.</p></div></div><div class="glinks">';
+  if (d.kind !== 'custom' && d.grammar && d.grammar.length) {
+    h += '<div class="sechead"><div><h2>' + (d.kind === 'lesson' ? 'Ngữ pháp của bài' : 'Ngữ pháp liên quan') + '</h2><p>' + (d.kind === 'lesson' ? 'Các chủ điểm ngữ pháp được dạy hoặc ôn lại trong Lektion này.' : 'Lý thuyết và bài tập đi kèm bộ từ này.') + '</p></div></div><div class="glinks">';
     d.grammar.forEach(function (gid) { var g = DD.grammarById[gid]; if (g) h += '<a class="glink" href="#/grammar/' + enc(g.id) + '">' + ic('book', 'sm') + esc(g.title) + '</a>'; });
     h += '</div>';
   }

@@ -144,6 +144,10 @@ function assignId(card) {
 }
 
 /* ----------------------------------------------------------- xây bộ dữ liệu */
+DD.lateDecks = [];
+/* bộ từ dạng dòng (giống Lektion), dựng sau mọi bộ khác để không đổi mã thẻ cũ.
+   front/back: nhãn hai mặt thẻ (mặc định "Tiếng Đức" / "Tiếng Việt") */
+DD.addLateDeck = function (d) { DD.lateDecks.push(d); };
 DD.levels = ['A1', 'A2', 'B1', 'B2'];
 /* book: giáo trình mà Lektion bám theo. Menschen (Hueber) dừng ở B1; cấp B2
    theo bộ tiếp nối của cùng nhà xuất bản: Sicher! aktuell B2 (12 Lektion,
@@ -216,6 +220,14 @@ DD.build = function () {
   });
   // 4. Lektion của các cấp thêm sau (B2): sau cùng để không đổi mã thẻ cũ
   lessons.filter(function (L) { return !FIRST_LEVELS[L.level]; }).forEach(addLesson);
+  // 5. Bộ chủ đề thêm sau (data/extra, khai báo bằng DD.addLateDeck): cũng dựng sau cùng
+  DD.lateDecks.forEach(function (d) {
+    if (DD.deckById[d.id]) return;
+    var cards = String(d.words || '').split('\n').map(function (s) { return s.trim(); }).filter(Boolean).map(parseLine).filter(Boolean);
+    cards.forEach(function (c) { if (d.front) c.sideDe = d.front; if (d.back) c.sideVi = d.back; });
+    addDeck({ id: d.id, kind: 'extra', level: 'X', cefr: d.level || '', title: d.title, topic: d.topic || '',
+      description: d.description || '', grammar: d.grammar || [], front: d.front, back: d.back, cards: cards });
+  });
   // giữ thứ tự hiển thị: Lektion theo cấp độ trước, rồi bộ chủ đề, bộ tự tạo
   var rank = { lesson: 0, extra: 1, custom: 2 };
   DD.decks.sort(function (a, b) {
